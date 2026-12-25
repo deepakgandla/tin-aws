@@ -1,0 +1,13 @@
+# Binaries
+tin
+tin.exe
+dist/
+
+# Go
+*.test
+coverage.out
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
