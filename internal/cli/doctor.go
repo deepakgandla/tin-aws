@@ -29,24 +29,28 @@ func newDoctorCommand(settings *config.Config) *cobra.Command {
 			cfg, err := loadAWSConfig(cmd.Context(), *settings)
 			if err != nil {
 				checks = append(checks, doctorCheck{Check: "AWS config", Status: "failed", Detail: err.Error()})
-				if settings.Output == "json" { _ = output.JSON(cmd.OutOrStdout(), checks) } else { _ = writeDoctorTable(cmd, checks) }
+				if writeErr := renderDoctor(cmd, settings.Output, checks); writeErr != nil {
+					return fmt.Errorf("%w (also failed to write diagnostics: %v)", err, writeErr)
+				}
 				return err
 			}
 			checks = append(checks, doctorCheck{Check: "AWS region", Status: "ok", Detail: displayRegion(cfg.Region)})
 			_, err = sts.NewFromConfig(cfg).GetCallerIdentity(cmd.Context(), &sts.GetCallerIdentityInput{})
 			if err != nil {
 				checks = append(checks, doctorCheck{Check: "AWS auth", Status: "failed", Detail: err.Error()})
-				if settings.Output == "json" { _ = output.JSON(cmd.OutOrStdout(), checks) } else { _ = writeDoctorTable(cmd, checks) }
+				if writeErr := renderDoctor(cmd, settings.Output, checks); writeErr != nil {
+					return fmt.Errorf("%w (also failed to write diagnostics: %v)", err, writeErr)
+				}
 				return fmt.Errorf("AWS credentials or STS access check failed: %w", err)
 			}
 			checks = append(checks, doctorCheck{Check: "AWS auth", Status: "ok", Detail: "STS GetCallerIdentity"})
-			if settings.Output == "json" { return output.JSON(cmd.OutOrStdout(), checks) }
-			return writeDoctorTable(cmd, checks)
+			return renderDoctor(cmd, settings.Output, checks)
 		},
 	}
 }
 
-func writeDoctorTable(cmd *cobra.Command, checks []doctorCheck) error {
+func renderDoctor(cmd *cobra.Command, format string, checks []doctorCheck) error {
+	if format == "json" { return output.JSON(cmd.OutOrStdout(), checks) }
 	rows := make([][]string, 0, len(checks))
 	for _, check := range checks { rows = append(rows, []string{check.Check, check.Status, check.Detail}) }
 	return output.Table(cmd.OutOrStdout(), []string{"CHECK", "STATUS", "DETAIL"}, rows)
