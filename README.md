@@ -8,13 +8,18 @@ The project is being built incrementally to cover AWS services broadly. It is no
 
 ## Status
 
-Early development — v0.1.0 foundation.
+Early development — v0.2.0 core foundation.
 
 Implemented:
 - `tin version`
 - `tin account` — read-only STS caller identity lookup
 - `tin services` — roadmap of planned service modules
 - `tin doctor` — local AWS configuration and credential check
+- Shared configuration validation for profile, region, output and log level
+- Reusable JSON and aligned table output
+- Structured JSON logging to stderr
+- Wrapped application errors that preserve their underlying causes
+- Unit tests for configuration, output, logging and error handling
 
 ## Safety model
 
@@ -48,7 +53,16 @@ tin account
 tin account --profile production --region ap-south-1
 tin account --output json
 tin doctor
+tin services --log-level debug
 ```
+
+Global flags:
+- `--profile`: AWS named profile.
+- `--region`: AWS region override.
+- `--output`: `table` (default) or `json`.
+- `--log-level`: `debug`, `info`, `warn` (default), or `error`.
+
+Logs are written as structured JSON to stderr; command results go to stdout so they can be piped or redirected independently.
 
 `tin account` calls only `sts:GetCallerIdentity`. It does not create, update, or delete AWS resources.
 
