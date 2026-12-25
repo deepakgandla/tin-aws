@@ -1,0 +1,71 @@
+# tin-aws
+
+**tin-aws** (`tin`) is an open-source engineering toolkit for AWS.
+
+> One CLI to discover, analyze, troubleshoot, optimize and safely operate AWS environments.
+
+The project is being built incrementally to cover AWS services broadly. It is not intended to replace the AWS CLI. `tin` focuses on higher-level engineering workflows and actionable insight.
+
+## Status
+
+Early development — v0.1.0 foundation.
+
+Implemented:
+- `tin version`
+- `tin account` — read-only STS caller identity lookup
+- `tin services` — roadmap of planned service modules
+- `tin doctor` — local AWS configuration and credential check
+
+## Safety model
+
+- Read-only by default.
+- Write operations, when introduced, will require explicit commands and clear confirmation.
+- Never ask users to paste AWS access keys or secrets.
+- Use the standard AWS SDK for Go v2 credential provider chain.
+- Do not send customer data to external services.
+
+## Requirements
+
+- Go 1.23+
+- AWS credentials configured through an AWS profile, environment, IAM role, or another supported AWS SDK credential provider.
+- AWS STS access for `tin account` and the authentication portion of `tin doctor`.
+
+## Build from source
+
+```bash
+git clone https://github.com/deepakgandla/tin-aws.git
+cd tin-aws
+go mod tidy
+go build -o tin .
+```
+
+## Usage
+
+```bash
+tin version
+tin services
+tin account
+tin account --profile production --region ap-south-1
+tin account --output json
+tin doctor
+```
+
+`tin account` calls only `sts:GetCallerIdentity`. It does not create, update, or delete AWS resources.
+
+## Roadmap
+
+1. Foundation: CLI, configuration, profiles, regions, output and safety conventions.
+2. Core services: EC2, S3, IAM, VPC, RDS, Lambda and CloudWatch.
+3. Advanced services: OpenSearch, MSK, Kinesis, ECS, EKS and more.
+4. Intelligence: troubleshooting, cost analysis, configuration analysis and security checks.
+5. Distribution: CI, release binaries, package managers and documentation.
+
+Service coverage will expand progressively. The long-term goal is broad AWS service coverage without sacrificing quality or safety.
+
+## Contributing
+
+Contributions are welcome. Please open an issue to discuss significant changes before submitting a pull request. All new AWS operations must document required IAM permissions and whether they are read-only or mutating.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
