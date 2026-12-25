@@ -1,9 +1,10 @@
 package cli
 
 import (
-	"encoding/json"
 	"fmt"
 
+	"github.com/deepakgandla/tin-aws/internal/config"
+	"github.com/deepakgandla/tin-aws/internal/output"
 	"github.com/spf13/cobra"
 )
 
@@ -25,24 +26,18 @@ var plannedServices = []serviceStatus{
 	{Service: "Kinesis", Status: "planned"},
 }
 
-func newServicesCommand() *cobra.Command {
+func newServicesCommand(settings *config.Config) *cobra.Command {
 	return &cobra.Command{
 		Use:   "services",
 		Short: "List AWS service modules in the tin roadmap",
 		Args:  cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
-			if err := validateOutput(); err != nil {
-				return err
-			}
-			if output == "json" {
-				enc := json.NewEncoder(cmd.OutOrStdout())
-				enc.SetIndent("", "  ")
-				return enc.Encode(plannedServices)
-			}
-			for _, item := range plannedServices {
-				fmt.Fprintf(cmd.OutOrStdout(), "%-14s %s\n", item.Service, item.Status)
-			}
-			return nil
+			if settings.Output == "json" { return output.JSON(cmd.OutOrStdout(), plannedServices) }
+			rows := make([][]string, 0, len(plannedServices))
+			for _, item := range plannedServices { rows = append(rows, []string{item.Service, item.Status}) }
+			return output.Table(cmd.OutOrStdout(), []string{"SERVICE", "STATUS"}, rows)
 		},
 	}
 }
+
+var _ = fmt.Sprintf
