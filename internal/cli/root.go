@@ -1,15 +1,11 @@
 package cli
 
 import (
-	"fmt"
+	"log/slog"
 
+	"github.com/deepakgandla/tin-aws/internal/config"
+	"github.com/deepakgandla/tin-aws/internal/logging"
 	"github.com/spf13/cobra"
-)
-
-var (
-	profile string
-	region  string
-	output  string
 )
 
 func Execute() error {
@@ -17,27 +13,27 @@ func Execute() error {
 }
 
 func newRootCommand() *cobra.Command {
+	cfg := config.Default()
 	cmd := &cobra.Command{
 		Use:           "tin",
 		Short:         "The open-source engineering toolkit for AWS",
 		Long:          "tin-aws helps AWS engineers discover, analyze, troubleshoot and optimize AWS environments.",
 		SilenceUsage:  true,
 		SilenceErrors: true,
+		PersistentPreRunE: func(cmd *cobra.Command, args []string) error {
+			if err := cfg.Validate(); err != nil { return err }
+			slog.SetDefault(logging.New(cmd.ErrOrStderr(), cfg.LogLevel))
+			return nil
+		},
 	}
-	cmd.PersistentFlags().StringVar(&profile, "profile", "", "AWS named profile (defaults to the AWS SDK credential chain)")
-	cmd.PersistentFlags().StringVar(&region, "region", "", "AWS region (defaults to the AWS SDK/configuration chain)")
-	cmd.PersistentFlags().StringVarP(&output, "output", "o", "table", "Output format: table or json")
+	cmd.PersistentFlags().StringVar(&cfg.Profile, "profile", "", "AWS named profile (defaults to the AWS SDK credential chain)")
+	cmd.PersistentFlags().StringVar(&cfg.Region, "region", "", "AWS region (defaults to the AWS SDK/configuration chain)")
+	cmd.PersistentFlags().StringVarP(&cfg.Output, "output", "o", cfg.Output, "Output format: table or json")
+	cmd.PersistentFlags().StringVar(&cfg.LogLevel, "log-level", cfg.LogLevel, "Log level: debug, info, warn, or error")
 
 	cmd.AddCommand(newVersionCommand())
-	cmd.AddCommand(newAccountCommand())
-	cmd.AddCommand(newServicesCommand())
-	cmd.AddCommand(newDoctorCommand())
+	cmd.AddCommand(newAccountCommand(cfg))
+	cmd.AddCommand(newServicesCommand(cfg))
+	cmd.AddCommand(newDoctorCommand(cfg))
 	return cmd
-}
-
-func validateOutput() error {
-	if output != "table" && output != "json" {
-		return fmt.Errorf("unsupported output format %q (use table or json)", output)
-	}
-	return nil
 }
