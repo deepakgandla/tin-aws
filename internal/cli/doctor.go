@@ -1,34 +1,53 @@
 package cli
 
 import (
-	"context"
 	"fmt"
 	"runtime"
 
 	"github.com/aws/aws-sdk-go-v2/service/sts"
+	"github.com/deepakgandla/tin-aws/internal/config"
+	"github.com/deepakgandla/tin-aws/internal/output"
 	"github.com/spf13/cobra"
 )
 
-func newDoctorCommand() *cobra.Command {
+type doctorCheck struct {
+	Check  string `json:"check"`
+	Status string `json:"status"`
+	Detail string `json:"detail"`
+}
+
+func newDoctorCommand(settings *config.Config) *cobra.Command {
 	return &cobra.Command{
 		Use:   "doctor",
 		Short: "Check the local tin and AWS CLI environment",
 		Args:  cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
-			fmt.Fprintf(cmd.OutOrStdout(), "tin version : %s\nGo runtime  : %s\n", version, runtime.Version())
-			cfg, err := loadAWSConfig(context.Background())
-			if err != nil {
-				fmt.Fprintln(cmd.OutOrStdout(), "AWS config  : FAILED")
-				return fmt.Errorf("load AWS configuration: %w", err)
+			checks := []doctorCheck{
+				{Check: "tin version", Status: "ok", Detail: version},
+				{Check: "Go runtime", Status: "ok", Detail: runtime.Version()},
 			}
-			fmt.Fprintf(cmd.OutOrStdout(), "AWS region  : %s\n", displayRegion(cfg.Region))
+			cfg, err := loadAWSConfig(cmd.Context(), *settings)
+			if err != nil {
+				checks = append(checks, doctorCheck{Check: "AWS config", Status: "failed", Detail: err.Error()})
+				if settings.Output == "json" { _ = output.JSON(cmd.OutOrStdout(), checks) } else { _ = writeDoctorTable(cmd, checks) }
+				return err
+			}
+			checks = append(checks, doctorCheck{Check: "AWS region", Status: "ok", Detail: displayRegion(cfg.Region)})
 			_, err = sts.NewFromConfig(cfg).GetCallerIdentity(cmd.Context(), &sts.GetCallerIdentityInput{})
 			if err != nil {
-				fmt.Fprintln(cmd.OutOrStdout(), "AWS auth    : FAILED")
+				checks = append(checks, doctorCheck{Check: "AWS auth", Status: "failed", Detail: err.Error()})
+				if settings.Output == "json" { _ = output.JSON(cmd.OutOrStdout(), checks) } else { _ = writeDoctorTable(cmd, checks) }
 				return fmt.Errorf("AWS credentials or STS access check failed: %w", err)
 			}
-			fmt.Fprintln(cmd.OutOrStdout(), "AWS auth    : OK (STS GetCallerIdentity)")
-			return nil
+			checks = append(checks, doctorCheck{Check: "AWS auth", Status: "ok", Detail: "STS GetCallerIdentity"})
+			if settings.Output == "json" { return output.JSON(cmd.OutOrStdout(), checks) }
+			return writeDoctorTable(cmd, checks)
 		},
 	}
+}
+
+func writeDoctorTable(cmd *cobra.Command, checks []doctorCheck) error {
+	rows := make([][]string, 0, len(checks))
+	for _, check := range checks { rows = append(rows, []string{check.Check, check.Status, check.Detail}) }
+	return output.Table(cmd.OutOrStdout(), []string{"CHECK", "STATUS", "DETAIL"}, rows)
 }
