@@ -1,8 +1,6 @@
 package cli
 
 import (
-	"fmt"
-
 	"github.com/deepakgandla/tin-aws/internal/config"
 	"github.com/deepakgandla/tin-aws/internal/output"
 	"github.com/spf13/cobra"
@@ -39,5 +37,3 @@ func newServicesCommand(settings *config.Config) *cobra.Command {
 		},
 	}
 }
-
-var _ = fmt.Sprintf
