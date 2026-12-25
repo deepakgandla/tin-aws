@@ -2,7 +2,6 @@ package logging
 
 import (
 	"bytes"
-	"log/slog"
 	"strings"
 	"testing"
 )
@@ -18,6 +17,7 @@ func TestNewWritesStructuredLogs(t *testing.T) {
 func TestLevelFiltering(t *testing.T) {
 	var buf bytes.Buffer
 	New(&buf, "error").Info("hidden")
-	if buf.Len() != 0 { t.Fatalf("expected info log to be filtered, got %s", buf.String()) }
-	if slog.LevelError < slog.LevelInfo { t.Fatal("unexpected slog level ordering") }
+	if buf.Len() != 0 {
+		t.Fatalf("expected info log to be filtered, got %s", buf.String())
+	}
 }
