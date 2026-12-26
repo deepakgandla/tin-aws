@@ -1,21 +1,21 @@
 # tin-aws
 
-**tin-aws** (`tin`) is an open-source engineering toolkit for AWS.
+**tin-aws** is an open-source engineering toolkit for AWS.
 
 > One CLI to discover, analyze, troubleshoot, optimize and safely operate AWS environments.
 
-The project is being built incrementally to cover AWS services broadly. It is not intended to replace the AWS CLI. `tin` focuses on higher-level engineering workflows and actionable insight.
+The project is being built incrementally to cover AWS services broadly. It is not intended to replace the AWS CLI. `tin-aws` focuses on higher-level engineering workflows and actionable insight.
 
 ## Status
 
 Early development — v0.3.0 service workflows.
 
 Implemented:
-- `tin version`
-- `tin account` — read-only STS caller identity lookup
-- `tin services` — roadmap of planned and partially implemented service modules
-- `tin doctor` — local AWS configuration and credential check
-- `tin ec2 instances` — read-only EC2 instance inventory for the configured region
+- `tin-aws version`
+- `tin-aws account` — read-only STS caller identity lookup
+- `tin-aws services` — roadmap of planned and partially implemented service modules
+- `tin-aws doctor` — local AWS configuration and credential check
+- `tin-aws ec2 instances` — read-only EC2 instance inventory for the configured region
 - Shared configuration validation for profile, region, output and log level
 - Reusable JSON and aligned table output
 - Structured JSON logging to stderr
@@ -34,8 +34,8 @@ Implemented:
 
 - Go 1.23+
 - AWS credentials configured through an AWS profile, environment, IAM role, or another supported AWS SDK credential provider.
-- AWS STS access for `tin account` and the authentication portion of `tin doctor`.
-- EC2 `ec2:DescribeInstances` permission for `tin ec2 instances`.
+- AWS STS access for `tin-aws account` and the authentication portion of `tin-aws doctor`.
+- EC2 `ec2:DescribeInstances` permission for `tin-aws ec2 instances`.
 
 ## Build from source
 
@@ -43,21 +43,21 @@ Implemented:
 git clone https://github.com/deepakgandla/tin-aws.git
 cd tin-aws
 go mod tidy
-go build -o tin .
+go build -o tin-aws .
 ```
 
 ## Usage
 
 ```bash
-tin version
-tin services
-tin account
-tin account --profile production --region ap-south-1
-tin account --output json
-tin doctor
-tin ec2 instances --region ap-south-1
-tin ec2 instances --profile production --region us-east-1 --output json
-tin services --log-level debug
+tin-aws version
+tin-aws services
+tin-aws account
+tin-aws account --profile production --region ap-south-1
+tin-aws account --output json
+tin-aws doctor
+tin-aws ec2 instances --region ap-south-1
+tin-aws ec2 instances --profile production --region us-east-1 --output json
+tin-aws services --log-level debug
 ```
 
 Global flags:
@@ -68,7 +68,7 @@ Global flags:
 
 Logs are written as structured JSON to stderr; command results go to stdout so they can be piped or redirected independently.
 
-`tin account` calls only `sts:GetCallerIdentity`. `tin ec2 instances` calls only `ec2:DescribeInstances` in the selected region. Neither command creates, updates, or deletes AWS resources.
+`tin-aws account` calls only `sts:GetCallerIdentity`. `tin-aws ec2 instances` calls only `ec2:DescribeInstances` in the selected region. Neither command creates, updates, or deletes AWS resources.
 
 ## Roadmap
 
