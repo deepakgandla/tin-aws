@@ -19,11 +19,11 @@ type doctorCheck struct {
 func newDoctorCommand(settings *config.Config) *cobra.Command {
 	return &cobra.Command{
 		Use:   "doctor",
-		Short: "Check the local tin and AWS CLI environment",
+		Short: "Check the local tin-aws and AWS CLI environment",
 		Args:  cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			checks := []doctorCheck{
-				{Check: "tin version", Status: "ok", Detail: version},
+				{Check: "tin-aws version", Status: "ok", Detail: version},
 				{Check: "Go runtime", Status: "ok", Detail: runtime.Version()},
 			}
 			cfg, err := loadAWSConfig(cmd.Context(), *settings)
@@ -50,8 +50,12 @@ func newDoctorCommand(settings *config.Config) *cobra.Command {
 }
 
 func renderDoctor(cmd *cobra.Command, format string, checks []doctorCheck) error {
-	if format == "json" { return output.JSON(cmd.OutOrStdout(), checks) }
+	if format == "json" {
+		return output.JSON(cmd.OutOrStdout(), checks)
+	}
 	rows := make([][]string, 0, len(checks))
-	for _, check := range checks { rows = append(rows, []string{check.Check, check.Status, check.Detail}) }
+	for _, check := range checks {
+		rows = append(rows, []string{check.Check, check.Status, check.Detail})
+	}
 	return output.Table(cmd.OutOrStdout(), []string{"CHECK", "STATUS", "DETAIL"}, rows)
 }
