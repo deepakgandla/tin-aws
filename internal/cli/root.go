@@ -15,7 +15,7 @@ func Execute() error {
 func newRootCommand() *cobra.Command {
 	cfg := config.Default()
 	cmd := &cobra.Command{
-		Use:           "tin",
+		Use:           "tin-aws",
 		Short:         "The open-source engineering toolkit for AWS",
 		Long:          "tin-aws helps AWS engineers discover, analyze, troubleshoot and optimize AWS environments.",
 		SilenceUsage:  true,
