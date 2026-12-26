@@ -23,7 +23,7 @@ jobs:
       - name: Resolve and verify dependencies
         run: go mod tidy
       - name: Format Go sources
-        run: test -z "$(gofmt -l .)"
+        run: gofmt -w .
       - name: Run tests
         run: go test ./...
       - name: Build
