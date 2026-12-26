@@ -9,7 +9,7 @@ import (
 
 func main() {
 	if err := cli.Execute(); err != nil {
-		fmt.Fprintln(os.Stderr, "tin:", err)
+		fmt.Fprintln(os.Stderr, "tin-aws:", err)
 		os.Exit(1)
 	}
 }
