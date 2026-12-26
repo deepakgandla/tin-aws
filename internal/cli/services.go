@@ -12,7 +12,7 @@ type serviceStatus struct {
 }
 
 var plannedServices = []serviceStatus{
-	{Service: "EC2", Status: "planned"},
+	{Service: "EC2", Status: "partial: instance inventory"},
 	{Service: "S3", Status: "planned"},
 	{Service: "IAM", Status: "planned"},
 	{Service: "VPC", Status: "planned"},
@@ -30,9 +30,13 @@ func newServicesCommand(settings *config.Config) *cobra.Command {
 		Short: "List AWS service modules in the tin roadmap",
 		Args:  cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
-			if settings.Output == "json" { return output.JSON(cmd.OutOrStdout(), plannedServices) }
+			if settings.Output == "json" {
+				return output.JSON(cmd.OutOrStdout(), plannedServices)
+			}
 			rows := make([][]string, 0, len(plannedServices))
-			for _, item := range plannedServices { rows = append(rows, []string{item.Service, item.Status}) }
+			for _, item := range plannedServices {
+				rows = append(rows, []string{item.Service, item.Status})
+			}
 			return output.Table(cmd.OutOrStdout(), []string{"SERVICE", "STATUS"}, rows)
 		},
 	}
