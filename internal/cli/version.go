@@ -11,10 +11,10 @@ const version = "0.3.0"
 func newVersionCommand() *cobra.Command {
 	return &cobra.Command{
 		Use:   "version",
-		Short: "Print tin version information",
+		Short: "Print tin-aws version information",
 		Args:  cobra.NoArgs,
 		Run: func(cmd *cobra.Command, args []string) {
-			fmt.Fprintf(cmd.OutOrStdout(), "tin version %s\n", version)
+			fmt.Fprintf(cmd.OutOrStdout(), "tin-aws version %s\n", version)
 		},
 	}
 }
