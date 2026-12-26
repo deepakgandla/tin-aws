@@ -8,18 +8,19 @@ The project is being built incrementally to cover AWS services broadly. It is no
 
 ## Status
 
-Early development — v0.2.0 core foundation.
+Early development — v0.3.0 service workflows.
 
 Implemented:
 - `tin version`
 - `tin account` — read-only STS caller identity lookup
-- `tin services` — roadmap of planned service modules
+- `tin services` — roadmap of planned and partially implemented service modules
 - `tin doctor` — local AWS configuration and credential check
+- `tin ec2 instances` — read-only EC2 instance inventory for the configured region
 - Shared configuration validation for profile, region, output and log level
 - Reusable JSON and aligned table output
 - Structured JSON logging to stderr
 - Wrapped application errors that preserve their underlying causes
-- Unit tests for configuration, output, logging and error handling
+- Unit tests for configuration, output, logging, error handling and EC2 pagination/mapping
 
 ## Safety model
 
@@ -34,6 +35,7 @@ Implemented:
 - Go 1.23+
 - AWS credentials configured through an AWS profile, environment, IAM role, or another supported AWS SDK credential provider.
 - AWS STS access for `tin account` and the authentication portion of `tin doctor`.
+- EC2 `ec2:DescribeInstances` permission for `tin ec2 instances`.
 
 ## Build from source
 
@@ -53,6 +55,8 @@ tin account
 tin account --profile production --region ap-south-1
 tin account --output json
 tin doctor
+tin ec2 instances --region ap-south-1
+tin ec2 instances --profile production --region us-east-1 --output json
 tin services --log-level debug
 ```
 
@@ -64,12 +68,12 @@ Global flags:
 
 Logs are written as structured JSON to stderr; command results go to stdout so they can be piped or redirected independently.
 
-`tin account` calls only `sts:GetCallerIdentity`. It does not create, update, or delete AWS resources.
+`tin account` calls only `sts:GetCallerIdentity`. `tin ec2 instances` calls only `ec2:DescribeInstances` in the selected region. Neither command creates, updates, or deletes AWS resources.
 
 ## Roadmap
 
 1. Foundation: CLI, configuration, profiles, regions, output and safety conventions.
-2. Core services: EC2, S3, IAM, VPC, RDS, Lambda and CloudWatch.
+2. Core services: expand EC2 inventory, then S3, IAM, VPC, RDS, Lambda and CloudWatch.
 3. Advanced services: OpenSearch, MSK, Kinesis, ECS, EKS and more.
 4. Intelligence: troubleshooting, cost analysis, configuration analysis and security checks.
 5. Distribution: CI, release binaries, package managers and documentation.
