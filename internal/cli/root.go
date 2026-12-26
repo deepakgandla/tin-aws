@@ -30,7 +30,7 @@ func newRootCommand() *cobra.Command {
 	}
 	cmd.PersistentFlags().StringVar(&cfg.Profile, "profile", "", "AWS named profile (defaults to the AWS SDK credential chain)")
 	cmd.PersistentFlags().StringVar(&cfg.Region, "region", "", "AWS region (defaults to the AWS SDK/configuration chain)")
-	cmd.PersistentFlags().StringVar(&cfg.Output, "output", cfg.Output, "Output format: table or json")
+	cmd.PersistentFlags().StringVarP(&cfg.Output, "output", "o", cfg.Output, "Output format: table or json")
 	cmd.PersistentFlags().StringVar(&cfg.LogLevel, "log-level", cfg.LogLevel, "Log level: debug, info, warn, or error")
 
 	cmd.AddCommand(newVersionCommand())
