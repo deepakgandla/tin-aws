@@ -1,4 +1,4 @@
-BINARY := tin
+BINARY := tin-aws
 
 .PHONY: build test fmt clean
 
