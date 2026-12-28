@@ -163,7 +163,7 @@ func mapEC2SecurityGroupRules(permissions []types.IpPermission) []ec2SecurityGro
 }
 
 func listEC2Volumes(ctx context.Context, client ec2DescribeVolumesAPI) ([]ec2VolumeInfo, error) {
-	input := &ec2.DescribeVolumesInput{MaxResults: aws.Int32(1000)}
+	input := &ec2.DescribeVolumesInput{MaxResults: aws.Int32(500)}
 	volumes := make([]ec2VolumeInfo, 0)
 	for {
 		page, err := client.DescribeVolumes(ctx, input)
