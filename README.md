@@ -8,7 +8,7 @@ The project is being built incrementally to cover AWS services broadly. It is no
 
 ## Status
 
-Early development — v0.3.0 service workflows.
+Early development — v0.4.0 EC2 inventory workflows.
 
 Implemented:
 - `tin-aws version`
@@ -16,6 +16,8 @@ Implemented:
 - `tin-aws services` — roadmap of planned and partially implemented service modules
 - `tin-aws doctor` — local AWS configuration and credential check
 - `tin-aws ec2 instances` — read-only EC2 instance inventory for the configured region
+- `tin-aws ec2 security-groups` — read-only security group inventory with ingress and egress rule details
+- `tin-aws ec2 volumes` — read-only EBS volume inventory with attachment details
 - Shared configuration validation for profile, region, output and log level
 - Reusable JSON and aligned table output
 - Structured JSON logging to stderr
@@ -36,6 +38,8 @@ Implemented:
 - AWS credentials configured through an AWS profile, environment, IAM role, or another supported AWS SDK credential provider.
 - AWS STS access for `tin-aws account` and the authentication portion of `tin-aws doctor`.
 - EC2 `ec2:DescribeInstances` permission for `tin-aws ec2 instances`.
+- EC2 `ec2:DescribeSecurityGroups` permission for `tin-aws ec2 security-groups`.
+- EC2 `ec2:DescribeVolumes` permission for `tin-aws ec2 volumes`.
 
 ## Build from source
 
@@ -57,6 +61,10 @@ tin-aws account --output json
 tin-aws doctor
 tin-aws ec2 instances --region ap-south-1
 tin-aws ec2 instances --profile production --region us-east-1 --output json
+tin-aws ec2 security-groups --region ap-south-1
+tin-aws ec2 security-groups --region ap-south-1 --output json
+tin-aws ec2 volumes --region ap-south-1
+tin-aws ec2 volumes --region ap-south-1 --output json
 tin-aws services --log-level debug
 ```
 
@@ -68,7 +76,7 @@ Global flags:
 
 Logs are written as structured JSON to stderr; command results go to stdout so they can be piped or redirected independently.
 
-`tin-aws account` calls only `sts:GetCallerIdentity`. `tin-aws ec2 instances` calls only `ec2:DescribeInstances` in the selected region. Neither command creates, updates, or deletes AWS resources.
+`tin-aws account` calls only `sts:GetCallerIdentity`. The EC2 inventory commands call only their corresponding Describe APIs in the selected region. These commands do not create, update, or delete AWS resources.
 
 ## Roadmap
 

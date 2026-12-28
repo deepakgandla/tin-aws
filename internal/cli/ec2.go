@@ -55,6 +55,7 @@ func newEC2Command(settings *config.Config) *cobra.Command {
 			return renderEC2Instances(cmd, settings.Output, instances)
 		},
 	})
+	addEC2ResourceCommands(cmd, settings)
 	return cmd
 }
 
