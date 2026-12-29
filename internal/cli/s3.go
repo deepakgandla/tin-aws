@@ -4,11 +4,10 @@ import (
 	"context"
 	"fmt"
 	"os"
-
-	tea "github.com/charmbracelet/bubbletea"
 	"time"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
+	tea "github.com/charmbracelet/bubbletea"
 	"github.com/aws/aws-sdk-go-v2/service/s3"
 	"github.com/deepakgandla/tin-aws/internal/apperr"
 	"github.com/deepakgandla/tin-aws/internal/config"
