@@ -8,7 +8,7 @@ The project is being built incrementally to cover AWS services broadly. It is no
 
 ## Status
 
-Early development — v0.5.0 with EC2 and S3 inventory workflows.
+Early development — v0.6.0 with EC2 inventory and an interactive S3 bucket browser.
 
 Implemented:
 - `tin-aws version`
@@ -18,7 +18,7 @@ Implemented:
 - `tin-aws ec2 instances` — read-only EC2 instance inventory
 - `tin-aws ec2 security-groups` — read-only security group inventory with ingress and egress rule details
 - `tin-aws ec2 volumes` — read-only EBS volume inventory with attachment details
-- `tin-aws s3 buckets` — read-only S3 bucket inventory with bucket regions and creation dates
+- `tin-aws s3 buckets` — interactive S3 bucket browser with keyboard navigation, highlighted selection, and bucket configuration details (versioning, encryption, public access block and lifecycle); JSON output remains script-friendly
 - Shared configuration validation for profile, region, output and log level
 - Reusable JSON and aligned table output
 - Structured JSON logging to stderr
@@ -42,6 +42,7 @@ Implemented:
 - EC2 `ec2:DescribeSecurityGroups` permission for `tin-aws ec2 security-groups`.
 - EC2 `ec2:DescribeVolumes` permission for `tin-aws ec2 volumes`.
 - S3 `s3:ListAllMyBuckets` permission for `tin-aws s3 buckets`.
+- S3 `s3:GetBucketVersioning`, `s3:GetEncryptionConfiguration`, `s3:GetBucketPublicAccessBlock` and `s3:GetLifecycleConfiguration` permissions to display bucket configuration details. Individual configuration fields may show as unavailable when access is denied or the configuration is not set.
 
 ## Build from source
 
@@ -69,7 +70,7 @@ tin-aws ec2 security-groups --region ap-south-1 --output json
 tin-aws ec2 volumes --region ap-south-1
 tin-aws ec2 volumes --region ap-south-1 --output json
 tin-aws s3 buckets --region ap-south-1
-tin-aws s3 buckets --region ap-south-1 --output json
+tin-aws s3 buckets --region ap-south-1 --output json # non-interactive JSON
 tin-aws services --log-level debug
 ```
 
