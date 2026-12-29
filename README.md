@@ -8,14 +8,14 @@ The project is being built incrementally to cover AWS services broadly. It is no
 
 ## Status
 
-Early development — v0.6.0 with EC2 inventory and an interactive S3 bucket browser.
+Early development — v0.7.0 with interactive EC2 instance and S3 bucket browsers.
 
 Implemented:
 - `tin-aws version`
 - `tin-aws account` — read-only STS caller identity lookup
 - `tin-aws services` — roadmap of planned and partially implemented service modules
 - `tin-aws doctor` — local AWS configuration and credential check
-- `tin-aws ec2 instances` — read-only EC2 instance inventory
+- `tin-aws ec2 instances` — interactive EC2 instance browser with keyboard navigation, highlighted selection and detailed instance information; JSON output remains script-friendly
 - `tin-aws ec2 security-groups` — read-only security group inventory with ingress and egress rule details
 - `tin-aws ec2 volumes` — read-only EBS volume inventory with attachment details
 - `tin-aws s3 buckets` — interactive S3 bucket browser with keyboard navigation, highlighted selection, and bucket configuration details (versioning, encryption, public access block and lifecycle); JSON output remains script-friendly
@@ -23,7 +23,7 @@ Implemented:
 - Reusable JSON and aligned table output
 - Structured JSON logging to stderr
 - Wrapped application errors that preserve their underlying causes
-- Unit tests for configuration, output, logging, error handling, AWS inventory pagination/mapping and interactive bucket navigation
+- Unit tests for configuration, output, logging, error handling, AWS inventory pagination/mapping and interactive EC2 and S3 navigation
 
 ## Safety model
 
@@ -63,7 +63,7 @@ tin-aws account
 tin-aws account --profile production --region ap-south-1
 tin-aws account --output json
 tin-aws doctor
-tin-aws ec2 instances --region ap-south-1
+tin-aws ec2 instances --region ap-south-1 # interactive browser in a terminal
 tin-aws ec2 instances --profile production --region us-east-1 --output json
 tin-aws ec2 security-groups --region ap-south-1
 tin-aws ec2 security-groups --region ap-south-1 --output json
@@ -80,7 +80,7 @@ Global flags:
 - `--output`: `table` (default) or `json`.
 - `--log-level`: `debug`, `info`, `warn` (default), or `error`.
 
-In the interactive S3 bucket browser, use ↑/↓ to move the highlighted selection, Enter to open bucket details, Esc or Backspace to return, and q to quit. When stdout is not a terminal, the command prints a regular table instead.
+In the interactive EC2 instance and S3 bucket browsers, use ↑/↓ to move the highlighted selection, Enter to open details, Esc or Backspace to return, and q to quit. When stdout is not a terminal, the commands print regular tables instead.
 
 Logs are written as structured JSON to stderr; command results go to stdout so they can be piped or redirected independently.
 
