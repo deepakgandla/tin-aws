@@ -3,6 +3,9 @@ package cli
 import (
 	"context"
 	"fmt"
+	"os"
+
+	tea "github.com/charmbracelet/bubbletea"
 	"time"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
@@ -44,6 +47,19 @@ func newS3Command(settings *config.Config) *cobra.Command {
 			buckets, err := listS3Buckets(cmd.Context(), s3.NewFromConfig(cfg))
 			if err != nil {
 				return apperr.Wrap("list S3 buckets", err)
+			}
+			if settings.Output == "json" {
+				return renderS3Buckets(cmd, settings.Output, buckets)
+			}
+			if isTerminalOutput() {
+				program := tea.NewProgram(
+					newS3BrowserModel(cmd.Context(), s3.NewFromConfig(cfg), buckets),
+					tea.WithAltScreen(),
+					tea.WithInput(cmd.InOrStdin()),
+					tea.WithOutput(cmd.OutOrStdout()),
+				)
+				_, err := program.Run()
+				return err
 			}
 			return renderS3Buckets(cmd, settings.Output, buckets)
 		},
@@ -87,4 +103,10 @@ func renderS3Buckets(cmd *cobra.Command, format string, buckets []s3BucketInfo) 
 		rows = append(rows, []string{bucket.Name, bucket.Region, created})
 	}
 	return output.Table(cmd.OutOrStdout(), []string{"BUCKET", "REGION", "CREATION DATE"}, rows)
+}
+
+// isTerminalOutput keeps table output friendly to pipes, files and automation.
+func isTerminalOutput() bool {
+	info, err := os.Stdout.Stat()
+	return err == nil && info.Mode()&os.ModeCharDevice != 0
 }
