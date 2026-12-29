@@ -37,6 +37,7 @@ type ec2BrowserModel struct {
 
 type ec2OperationMsg struct {
 	instances []ec2InstanceInfo
+	instanceID string
 	action ec2Action
 	err error
 }
@@ -78,7 +79,7 @@ func (m ec2BrowserModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.status = fmt.Sprintf("%s request failed: %v", msg.action, msg.err)
 		} else {
 			m.instances = msg.instances
-			m.selected = findEC2Instance(m.instances, m.selectedID())
+			m.selected = findEC2Instance(m.instances, msg.instanceID)
 			m.status = fmt.Sprintf("%s request accepted; instance inventory refreshed", msg.action)
 		}
 		m.showActions, m.confirming, m.confirmingTerminate = false, false, false
@@ -181,7 +182,7 @@ func findEC2Instance(instances []ec2InstanceInfo, id string) int {
 func (m ec2BrowserModel) refresh() tea.Cmd {
 	return func() tea.Msg {
 		instances, err := listEC2Instances(m.ctx, m.client)
-		return ec2OperationMsg{instances: instances, err: err, action: "refresh"}
+		return ec2OperationMsg{instances: instances, instanceID: m.selectedID(), err: err, action: "refresh"}
 	}
 }
 
@@ -200,9 +201,9 @@ func (m ec2BrowserModel) runAction(action ec2Action) tea.Cmd {
 		case ec2ActionTerminate:
 			_, err = m.client.TerminateInstances(m.ctx, &ec2.TerminateInstancesInput{InstanceIds: ids})
 		}
-		if err != nil { return ec2OperationMsg{action: action, err: err} }
+		if err != nil { return ec2OperationMsg{instanceID: id, action: action, err: err} }
 		instances, refreshErr := listEC2Instances(m.ctx, m.client)
-		return ec2OperationMsg{instances: instances, action: action, err: refreshErr}
+		return ec2OperationMsg{instances: instances, instanceID: id, action: action, err: refreshErr}
 	}
 }
 
