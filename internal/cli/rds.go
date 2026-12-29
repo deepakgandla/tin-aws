@@ -7,6 +7,7 @@ import (
 
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/rds"
+	tea "github.com/charmbracelet/bubbletea"
 	"github.com/deepakgandla/tin-aws/internal/apperr"
 	"github.com/deepakgandla/tin-aws/internal/config"
 	"github.com/deepakgandla/tin-aws/internal/output"
@@ -59,7 +60,7 @@ func newRDSCommand(settings *config.Config) *cobra.Command {
 			if settings.Output == "json" || !isInteractiveTerminal() {
 				return renderRDSInstances(cmd, settings.Output, instances)
 			}
-			program := teaNewRDSProgram(cmd, client, instances)
+			program := tea.NewProgram(newRDSBrowserModel(instances), tea.WithAltScreen(), tea.WithInput(cmd.InOrStdin()), tea.WithOutput(cmd.OutOrStdout()))
 			_, err = program.Run()
 			return err
 		},
