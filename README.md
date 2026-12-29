@@ -23,7 +23,7 @@ Implemented:
 - Reusable JSON and aligned table output
 - Structured JSON logging to stderr
 - Wrapped application errors that preserve their underlying causes
-- Unit tests for configuration, output, logging, error handling and AWS inventory pagination/mapping
+- Unit tests for configuration, output, logging, error handling, AWS inventory pagination/mapping and interactive bucket navigation
 
 ## Safety model
 
