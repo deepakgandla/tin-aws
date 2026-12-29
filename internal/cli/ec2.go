@@ -3,7 +3,10 @@ package cli
 import (
 	"context"
 	"fmt"
+	"os"
 	"time"
+
+	tea "github.com/charmbracelet/bubbletea"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/ec2"
@@ -26,7 +29,15 @@ type ec2InstanceInfo struct {
 	AvailabilityZone  string     `json:"availability_zone"`
 	PrivateIP         string     `json:"private_ip"`
 	PublicIP          string     `json:"public_ip"`
-	LaunchTime        *time.Time `json:"launch_time,omitempty"`
+	LaunchTime         *time.Time `json:"launch_time,omitempty"`
+	VPCID              string     `json:"vpc_id,omitempty"`
+	SubnetID           string     `json:"subnet_id,omitempty"`
+	KeyName            string     `json:"key_name,omitempty"`
+	PlatformDetails    string     `json:"platform_details,omitempty"`
+	Architecture       string     `json:"architecture,omitempty"`
+	RootDeviceName     string     `json:"root_device_name,omitempty"`
+	IAMInstanceProfile string     `json:"iam_instance_profile,omitempty"`
+	SecurityGroups     []string   `json:"security_groups,omitempty"`
 }
 
 func newEC2Command(settings *config.Config) *cobra.Command {
@@ -51,6 +62,19 @@ func newEC2Command(settings *config.Config) *cobra.Command {
 			instances, err := listEC2Instances(cmd.Context(), ec2.NewFromConfig(cfg))
 			if err != nil {
 				return apperr.Wrap("list EC2 instances", err)
+			}
+			if settings.Output == "json" {
+				return renderEC2Instances(cmd, settings.Output, instances)
+			}
+			if isInteractiveTerminal() {
+				program := tea.NewProgram(
+					newEC2BrowserModel(instances),
+					tea.WithAltScreen(),
+					tea.WithInput(cmd.InOrStdin()),
+					tea.WithOutput(cmd.OutOrStdout()),
+				)
+				_, err := program.Run()
+				return err
 			}
 			return renderEC2Instances(cmd, settings.Output, instances)
 		},
@@ -92,7 +116,19 @@ func mapEC2Instance(instance types.Instance) ec2InstanceInfo {
 		InstanceType: string(instance.InstanceType),
 		PrivateIP:    aws.ToString(instance.PrivateIpAddress),
 		PublicIP:     aws.ToString(instance.PublicIpAddress),
-		LaunchTime:   instance.LaunchTime,
+		LaunchTime:      instance.LaunchTime,
+		VPCID:           aws.ToString(instance.VpcId),
+		SubnetID:        aws.ToString(instance.SubnetId),
+		KeyName:         aws.ToString(instance.KeyName),
+		PlatformDetails: aws.ToString(instance.PlatformDetails),
+		Architecture:    string(instance.Architecture),
+		RootDeviceName:  aws.ToString(instance.RootDeviceName),
+	}
+	if instance.IamInstanceProfile != nil {
+		info.IAMInstanceProfile = aws.ToString(instance.IamInstanceProfile.Arn)
+	}
+	for _, group := range instance.SecurityGroups {
+		info.SecurityGroups = append(info.SecurityGroups, aws.ToString(group.GroupId)+" ("+aws.ToString(group.GroupName)+")")
 	}
 	if instance.State != nil {
 		info.State = string(instance.State.Name)
