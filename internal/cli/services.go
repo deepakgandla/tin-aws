@@ -13,7 +13,7 @@ type serviceStatus struct {
 
 var plannedServices = []serviceStatus{
 	{Service: "EC2", Status: "partial: instances, security groups, EBS volumes"},
-	{Service: "S3", Status: "planned"},
+	{Service: "S3", Status: "partial: bucket inventory"},
 	{Service: "IAM", Status: "planned"},
 	{Service: "VPC", Status: "planned"},
 	{Service: "RDS", Status: "planned"},
