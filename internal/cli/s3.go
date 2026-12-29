@@ -51,7 +51,7 @@ func newS3Command(settings *config.Config) *cobra.Command {
 			if settings.Output == "json" {
 				return renderS3Buckets(cmd, settings.Output, buckets)
 			}
-			if isTerminalOutput() {
+			if isInteractiveTerminal() {
 				program := tea.NewProgram(
 					newS3BrowserModel(cmd.Context(), s3.NewFromConfig(cfg), buckets),
 					tea.WithAltScreen(),
@@ -105,8 +105,10 @@ func renderS3Buckets(cmd *cobra.Command, format string, buckets []s3BucketInfo) 
 	return output.Table(cmd.OutOrStdout(), []string{"BUCKET", "REGION", "CREATION DATE"}, rows)
 }
 
-// isTerminalOutput keeps table output friendly to pipes, files and automation.
-func isTerminalOutput() bool {
-	info, err := os.Stdout.Stat()
-	return err == nil && info.Mode()&os.ModeCharDevice != 0
+// isInteractiveTerminal keeps table output friendly to pipes, files and automation.
+func isInteractiveTerminal() bool {
+	in, inErr := os.Stdin.Stat()
+	out, outErr := os.Stdout.Stat()
+	return inErr == nil && outErr == nil &&
+		in.Mode()&os.ModeCharDevice != 0 && out.Mode()&os.ModeCharDevice != 0
 }
