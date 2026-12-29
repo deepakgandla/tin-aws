@@ -176,8 +176,13 @@ func loadS3BucketDetails(ctx context.Context, client s3BucketDetailsAPI, bucket 
 		Lifecycle: "No rules",
 	}
 	versioning, err := client.GetBucketVersioning(ctx, &s3.GetBucketVersioningInput{Bucket: aws.String(bucket)})
-	if err != nil { return d, fmt.Errorf("get versioning: %w", err) }
-	if versioning.Status == types.BucketVersioningStatusEnabled { d.Versioning = "Enabled" } else if versioning.Status == types.BucketVersioningStatusSuspended { d.Versioning = "Suspended" }
+	if err != nil {
+		d.Versioning = "Unavailable (" + shortS3Error(err) + ")"
+	} else if versioning.Status == types.BucketVersioningStatusEnabled {
+		d.Versioning = "Enabled"
+	} else if versioning.Status == types.BucketVersioningStatusSuspended {
+		d.Versioning = "Suspended"
+	}
 
 	encryption, err := client.GetBucketEncryption(ctx, &s3.GetBucketEncryptionInput{Bucket: aws.String(bucket)})
 	if err == nil && encryption.ServerSideEncryptionConfiguration != nil && len(encryption.ServerSideEncryptionConfiguration.Rules) > 0 {
