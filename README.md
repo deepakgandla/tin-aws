@@ -69,7 +69,7 @@ tin-aws ec2 security-groups --region ap-south-1
 tin-aws ec2 security-groups --region ap-south-1 --output json
 tin-aws ec2 volumes --region ap-south-1
 tin-aws ec2 volumes --region ap-south-1 --output json
-tin-aws s3 buckets --region ap-south-1
+tin-aws s3 buckets --region ap-south-1 # interactive browser in a terminal
 tin-aws s3 buckets --region ap-south-1 --output json # non-interactive JSON
 tin-aws services --log-level debug
 ```
@@ -80,7 +80,7 @@ Global flags:
 - `--output`: `table` (default) or `json`.
 - `--log-level`: `debug`, `info`, `warn` (default), or `error`.
 
-Logs are written as structured JSON to stderr; command results go to stdout so they can be piped or redirected independently.
+In the interactive S3 bucket browser, use ↑/↓ to move the highlighted selection, Enter to open bucket details, Esc or Backspace to return, and q to quit. When stdout is not a terminal, the command prints a regular table instead.\n\nLogs are written as structured JSON to stderr; command results go to stdout so they can be piped or redirected independently.
 
 `tin-aws account` calls only `sts:GetCallerIdentity`. EC2 inventory commands call only their corresponding Describe APIs. `tin-aws s3 buckets` calls only the S3 `ListBuckets` API. These commands do not create, update, or delete AWS resources.
 
