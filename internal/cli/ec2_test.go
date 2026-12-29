@@ -44,7 +44,7 @@ func TestListEC2InstancesPaginatesAndMapsFields(t *testing.T) {
 				SubnetId: aws.String("subnet-123"),
 				KeyName: aws.String("prod-key"),
 				PlatformDetails: aws.String("Linux/UNIX"),
-				Architecture: types.ArchitectureTypeX8664,
+				Architecture: types.ArchitectureValues(types.ArchitectureTypeX8664),
 				RootDeviceName: aws.String("/dev/xvda"),
 				IamInstanceProfile: &types.IamInstanceProfile{Arn: aws.String("arn:aws:iam::123456789012:instance-profile/app")},
 				SecurityGroups: []types.GroupIdentifier{{GroupId: aws.String("sg-123"), GroupName: aws.String("web")}},
