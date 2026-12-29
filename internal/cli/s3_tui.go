@@ -44,6 +44,7 @@ type s3BrowserModel struct {
 	err string
 	client s3BucketDetailsAPI
 	ctx context.Context
+	height int
 }
 
 var (
@@ -64,6 +65,8 @@ func (m s3BrowserModel) Init() tea.Cmd { return nil }
 
 func (m s3BrowserModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	switch msg := msg.(type) {
+	case tea.WindowSizeMsg:
+		m.height = msg.Height
 	case tea.KeyMsg:
 		if m.showDetails {
 			switch msg.String() {
@@ -120,7 +123,14 @@ func (m s3BrowserModel) View() string {
 	if len(m.buckets) == 0 {
 		b.WriteString("No buckets found.\n")
 	} else {
-		for i, bucket := range m.buckets {
+		visibleRows := m.height - 6
+		if visibleRows < 1 { visibleRows = len(m.buckets) }
+		start := 0
+		if m.selected >= visibleRows { start = m.selected - visibleRows + 1 }
+		end := start + visibleRows
+		if end > len(m.buckets) { end = len(m.buckets) }
+		for i := start; i < end; i++ {
+			bucket := m.buckets[i]
 			line := fmt.Sprintf("%-48s  %-18s  %s", bucket.Name, bucket.Region, formatS3Date(bucket.CreationDate))
 			if i == m.selected { b.WriteString(s3SelectedStyle.Render("› "+line)) } else { b.WriteString("  "+line) }
 			b.WriteString("\n")
