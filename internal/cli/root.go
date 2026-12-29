@@ -39,5 +39,6 @@ func newRootCommand() *cobra.Command {
 	cmd.AddCommand(newDoctorCommand(&cfg))
 	cmd.AddCommand(newEC2Command(&cfg))
 	cmd.AddCommand(newS3Command(&cfg))
+	cmd.AddCommand(newRDSCommand(&cfg))
 	return cmd
 }
