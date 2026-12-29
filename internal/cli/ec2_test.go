@@ -73,6 +73,15 @@ func TestListEC2InstancesPaginatesAndMapsFields(t *testing.T) {
 	if got[0].PrivateIP != "10.0.0.10" || got[0].PublicIP != "203.0.113.10" || got[0].LaunchTime == nil {
 		t.Fatalf("missing instance details: %+v", got[0])
 	}
+	if got[0].VPCID != "vpc-123" || got[0].SubnetID != "subnet-123" || got[0].KeyName != "prod-key" {
+		t.Fatalf("missing network or key details: %+v", got[0])
+	}
+	if got[0].PlatformDetails != "Linux/UNIX" || got[0].Architecture != string(types.ArchitectureTypeX8664) || got[0].RootDeviceName != "/dev/xvda" {
+		t.Fatalf("missing platform details: %+v", got[0])
+	}
+	if got[0].IAMInstanceProfile != "arn:aws:iam::123456789012:instance-profile/app" || len(got[0].SecurityGroups) != 1 {
+		t.Fatalf("missing IAM or security group details: %+v", got[0])
+	}
 	if got[1].InstanceID != "i-456" || got[1].State != "stopped" {
 		t.Fatalf("unexpected second instance: %+v", got[1])
 	}
