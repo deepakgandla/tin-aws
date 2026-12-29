@@ -8,27 +8,28 @@ The project is being built incrementally to cover AWS services broadly. It is no
 
 ## Status
 
-Early development — v0.7.0 with interactive EC2 instance and S3 bucket browsers.
+Early development — v0.8.0 with interactive EC2 instance operations and S3 bucket browsers.
 
 Implemented:
 - `tin-aws version`
 - `tin-aws account` — read-only STS caller identity lookup
 - `tin-aws services` — roadmap of planned and partially implemented service modules
 - `tin-aws doctor` — local AWS configuration and credential check
-- `tin-aws ec2 instances` — interactive EC2 instance browser with keyboard navigation, highlighted selection and detailed instance information; JSON output remains script-friendly
+- `tin-aws ec2 instances` — interactive instance browser with state-aware Start, Stop, Reboot and Terminate actions; destructive termination requires two confirmations; JSON output remains script-friendly
 - `tin-aws ec2 security-groups` — read-only security group inventory with ingress and egress rule details
 - `tin-aws ec2 volumes` — read-only EBS volume inventory with attachment details
-- `tin-aws s3 buckets` — interactive S3 bucket browser with keyboard navigation, highlighted selection, and bucket configuration details (versioning, encryption, public access block and lifecycle); JSON output remains script-friendly
+- `tin-aws s3 buckets` — interactive S3 bucket browser with versioning, encryption, public access block and lifecycle details
 - Shared configuration validation for profile, region, output and log level
 - Reusable JSON and aligned table output
 - Structured JSON logging to stderr
 - Wrapped application errors that preserve their underlying causes
-- Unit tests for configuration, output, logging, error handling, AWS inventory pagination/mapping and interactive EC2 and S3 navigation
+- Unit tests for configuration, output, logging, error handling, AWS inventory pagination/mapping and interactive EC2/S3 behavior
 
 ## Safety model
 
-- Read-only by default.
-- Write operations, when introduced, will require explicit commands and clear confirmation.
+- Inventory and analysis commands are read-only by default.
+- EC2 instance state changes are explicit interactive actions and require confirmation.
+- Terminating an instance requires a second, separate confirmation.
 - Never ask users to paste AWS access keys or secrets.
 - Use the standard AWS SDK for Go v2 credential provider chain.
 - Do not send customer data to external services.
@@ -38,11 +39,11 @@ Implemented:
 - Go 1.23+
 - AWS credentials configured through an AWS profile, environment, IAM role, or another supported AWS SDK credential provider.
 - AWS STS access for `tin-aws account` and the authentication portion of `tin-aws doctor`.
-- EC2 `ec2:DescribeInstances` permission for `tin-aws ec2 instances`.
-- EC2 `ec2:DescribeSecurityGroups` permission for `tin-aws ec2 security-groups`.
-- EC2 `ec2:DescribeVolumes` permission for `tin-aws ec2 volumes`.
-- S3 `s3:ListAllMyBuckets` permission for `tin-aws s3 buckets`.
-- S3 `s3:GetBucketVersioning`, `s3:GetEncryptionConfiguration`, `s3:GetBucketPublicAccessBlock` and `s3:GetLifecycleConfiguration` permissions to display bucket configuration details. Individual configuration fields may show as unavailable when access is denied or the configuration is not set.
+- EC2 `ec2:DescribeInstances` for the instance browser and refresh.
+- EC2 `ec2:StartInstances`, `ec2:StopInstances`, `ec2:RebootInstances` and `ec2:TerminateInstances` for the corresponding interactive actions.
+- EC2 `ec2:DescribeSecurityGroups` for security group inventory.
+- EC2 `ec2:DescribeVolumes` for EBS volume inventory.
+- S3 `s3:ListAllMyBuckets` and bucket configuration read permissions for the S3 browser.
 
 ## Build from source
 
@@ -61,18 +62,15 @@ tin-aws version
 tin-aws services
 tin-aws account
 tin-aws account --profile production --region ap-south-1
-tin-aws account --output json
 tin-aws doctor
-tin-aws ec2 instances --region ap-south-1 # interactive browser in a terminal
+tin-aws ec2 instances --region ap-south-1
 tin-aws ec2 instances --profile production --region us-east-1 --output json
 tin-aws ec2 security-groups --region ap-south-1
-tin-aws ec2 security-groups --region ap-south-1 --output json
 tin-aws ec2 volumes --region ap-south-1
-tin-aws ec2 volumes --region ap-south-1 --output json
-tin-aws s3 buckets --region ap-south-1 # interactive browser in a terminal
-tin-aws s3 buckets --region ap-south-1 --output json # non-interactive JSON
-tin-aws services --log-level debug
+tin-aws s3 buckets --region ap-south-1
 ```
+
+In the interactive EC2 browser, use ↑/↓ to select an instance, Enter for details, and `a` to open state-appropriate actions. Select an action and confirm with `y`; Terminate requires an additional `t) confirmation. Use `r` to refresh and `q` to quit. Running instances support Stop, Reboot and Terminate; stopped instances support Start and Terminate. Transitional and terminated states expose no actions. JSON output is non-interactive.
 
 Global flags:
 - `--profile`: AWS named profile.
@@ -80,11 +78,7 @@ Global flags:
 - `--output`: `table` (default) or `json`.
 - `--log-level`: `debug`, `info`, `warn` (default), or `error`.
 
-In the interactive EC2 instance and S3 bucket browsers, use ↑/↓ to move the highlighted selection, Enter to open details, Esc or Backspace to return, and q to quit. When stdout is not a terminal, the commands print regular tables instead.
-
 Logs are written as structured JSON to stderr; command results go to stdout so they can be piped or redirected independently.
-
-`tin-aws account` calls only `sts:GetCallerIdentity`. EC2 inventory commands call only their corresponding Describe APIs. `tin-aws s3 buckets` uses S3 read-only listing and bucket-configuration APIs. These commands do not create, update, or delete AWS resources.
 
 ## Roadmap
 
@@ -93,8 +87,6 @@ Logs are written as structured JSON to stderr; command results go to stdout so t
 3. Advanced services: OpenSearch, MSK, Kinesis, ECS, EKS and more.
 4. Intelligence: troubleshooting, cost analysis, configuration analysis and security checks.
 5. Distribution: CI, release binaries, package managers and documentation.
-
-Service coverage will expand progressively. The long-term goal is broad AWS service coverage without sacrificing quality or safety.
 
 ## Contributing
 
