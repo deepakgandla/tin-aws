@@ -101,12 +101,12 @@ func listRDSInstances(ctx context.Context, client rdsDescribeAPI) ([]rdsInstance
 				info.VPCID = aws.ToString(db.DBSubnetGroup.VpcId)
 			}
 			for _, group := range db.VpcSecurityGroups {
-				if group != nil && group.VpcSecurityGroupId != nil {
+				if group.VpcSecurityGroupId != nil {
 					info.SecurityGroups = append(info.SecurityGroups, aws.ToString(group.VpcSecurityGroupId))
 				}
 			}
 			for _, group := range db.DBParameterGroups {
-				if group != nil && group.DBParameterGroupName != nil {
+				if group.DBParameterGroupName != nil {
 					info.ParameterGroups = append(info.ParameterGroups, aws.ToString(group.DBParameterGroupName))
 				}
 			}
