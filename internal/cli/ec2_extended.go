@@ -7,7 +7,6 @@ import (
 
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/ec2"
-	"github.com/aws/aws-sdk-go-v2/service/ec2/types"
 	"github.com/deepakgandla/tin-aws/internal/apperr"
 	"github.com/deepakgandla/tin-aws/internal/config"
 	"github.com/deepakgandla/tin-aws/internal/output"
@@ -109,4 +108,3 @@ func renderEC2NetworkInterfaces(cmd *cobra.Command,format string,items []ec2Netw
 	return output.Table(cmd.OutOrStdout(),[]string{"ENI ID","STATUS","TYPE","INSTANCE","PRIVATE IP","PUBLIC IP","SUBNET","AZ"},rows)
 }
 
-var _ = types.SnapshotStateCompleted
