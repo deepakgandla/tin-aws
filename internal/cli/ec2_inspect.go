@@ -63,7 +63,8 @@ func inspectEC2Instance(ctx context.Context,client ec2InspectAPI,instanceID stri
 		out.Volumes=append(out.Volumes,volume)
 	}
 	for _,eni:=range instance.NetworkInterfaces{
-		item:=ec2InstanceNetworkInterface{InterfaceID:aws.ToString(eni.NetworkInterfaceId),DeviceIndex:aws.ToInt32(eni.Attachment.DeviceIndex),PrivateIP:aws.ToString(eni.PrivateIpAddress),SubnetID:aws.ToString(eni.SubnetId),VPCID:aws.ToString(eni.VpcId)}
+		item:=ec2InstanceNetworkInterface{InterfaceID:aws.ToString(eni.NetworkInterfaceId),PrivateIP:aws.ToString(eni.PrivateIpAddress),SubnetID:aws.ToString(eni.SubnetId),VPCID:aws.ToString(eni.VpcId)}
+		if eni.Attachment!=nil{item.DeviceIndex=aws.ToInt32(eni.Attachment.DeviceIndex)}
 		if eni.Association!=nil{item.PublicIP=aws.ToString(eni.Association.PublicIp)}
 		for _,group:=range eni.Groups{item.SecurityGroups=append(item.SecurityGroups,aws.ToString(group.GroupId))}
 		out.NetworkInterfaces=append(out.NetworkInterfaces,item)
