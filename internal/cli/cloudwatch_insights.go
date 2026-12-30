@@ -7,6 +7,7 @@ import (
 
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/cloudwatchlogs"
+	"github.com/aws/aws-sdk-go-v2/service/cloudwatchlogs/types"
 	"github.com/deepakgandla/tin-aws/internal/apperr"
 	"github.com/deepakgandla/tin-aws/internal/config"
 	"github.com/deepakgandla/tin-aws/internal/output"
@@ -23,7 +24,7 @@ type cloudWatchGetQueryResultsAPI interface {
 type cloudWatchInsightsQueryInfo struct {
 	QueryID string `json:"query_id"`
 	Status string `json:"status,omitempty"`
-	Statistics *cloudwatchlogs.QueryStatistics `json:"statistics,omitempty"`
+	Statistics *types.QueryStatistics `json:"statistics,omitempty"`
 	Results []map[string]string `json:"results,omitempty"`
 }
 
