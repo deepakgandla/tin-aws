@@ -20,14 +20,17 @@ Implemented:
 - `tin-aws ec2 volumes` — read-only EBS volume inventory with attachment details
 - `tin-aws ec2 snapshots` — read-only inventory of EBS snapshots owned by the account
 - `tin-aws ec2 network-interfaces` — read-only ENI inventory with IP, attachment, subnet and security group details
-- `tin-aws ec2 inspect INSTANCE_ID` — inspect an instance and its attached EBS volumes, ENIs and security groups\n- `tin-aws ec2 health INSTANCE_ID` — inspect EC2 instance and system status checks plus scheduled events
+- `tin-aws ec2 inspect INSTANCE_ID` — inspect an instance and its attached EBS volumes, ENIs and security groups
+- `tin-aws ec2 health INSTANCE_ID` — inspect EC2 instance and system status checks plus scheduled events
 - `tin-aws s3 buckets` — interactive S3 bucket browser with versioning, encryption, public access block and lifecycle details
 - `tin-aws s3 objects BUCKET --prefix PREFIX` — read-only object key and metadata inventory with pagination
-- `tin-aws s3 inspect BUCKET KEY` — inspect object headers, encryption, version and user metadata without downloading contents\n- `tin-aws s3 security BUCKET` — analyze public access block, bucket policy status, default encryption, versioning and server access logging
+- `tin-aws s3 inspect BUCKET KEY` — inspect object headers, encryption, version and user metadata without downloading contents
+- `tin-aws s3 security BUCKET` — analyze public access block, bucket policy status, default encryption, versioning and server access logging
 - `tin-aws rds instances` — interactive RDS DB instance browser with engine, endpoint, storage, availability, encryption, network and parameter group details
 - `tin-aws cloudwatch alarms` — interactive metric alarm browser with state, metric, threshold, evaluation and action details
 - `tin-aws cloudwatch log-groups --prefix PREFIX` — read-only CloudWatch Logs group inventory with retention, storage, filters and KMS metadata
-- `tin-aws cloudwatch events LOG_GROUP` — search log events by filter pattern, stream prefix and RFC3339 time range\n- `tin-aws cloudwatch insights start LOG_GROUP` and `tin-aws cloudwatch insights results QUERY_ID` — start asynchronous Logs Insights queries and retrieve their status/results
+- `tin-aws cloudwatch events LOG_GROUP` — search log events by filter pattern, stream prefix and RFC3339 time range
+- `tin-aws cloudwatch insights start LOG_GROUP` and `tin-aws cloudwatch insights results QUERY_ID` — start asynchronous Logs Insights queries and retrieve their status/results
 - `tin-aws msk clusters` — list provisioned and serverless MSK clusters, with optional name-prefix filtering
 - `tin-aws msk describe CLUSTER_ARN` — inspect Kafka version, broker count/type/storage, authentication, encryption, monitoring and subnets
 - Shared configuration validation for profile, region, output and log level
@@ -56,14 +59,17 @@ Implemented:
 - EC2 `ec2:DescribeVolumes` for EBS volume inventory.
 - EC2 `ec2:DescribeSnapshots` for account-owned EBS snapshot inventory.
 - EC2 `ec2:DescribeNetworkInterfaces` for ENI inventory.
-- EC2 `ec2:DescribeInstances` for instance resource inspection.\n- EC2 `ec2:DescribeInstanceStatus` for EC2 health diagnostics.
+- EC2 `ec2:DescribeInstances` for instance resource inspection.
+- EC2 `ec2:DescribeInstanceStatus` for EC2 health diagnostics.
 - S3 `s3:ListAllMyBuckets` and bucket configuration read permissions for the S3 browser.
 - S3 `s3:ListBucket` for object inventory (bucket-scoped).
-- S3 `s3:GetObject` for object metadata inspection (object-scoped).\n- S3 `s3:GetBucketPublicAccessBlock`, `s3:GetBucketPolicyStatus`, `s3:GetEncryptionConfiguration`, `s3:GetBucketVersioning` and `s3:GetBucketLogging` for bucket security analysis.
+- S3 `s3:GetObject` for object metadata inspection (object-scoped).
+- S3 `s3:GetBucketPublicAccessBlock`, `s3:GetBucketPolicyStatus`, `s3:GetEncryptionConfiguration`, `s3:GetBucketVersioning` and `s3:GetBucketLogging` for bucket security analysis.
 - RDS `rds:DescribeDBInstances` for the RDS instance browser.
 - CloudWatch `cloudwatch:DescribeAlarms` for metric alarm inventory.
 - CloudWatch Logs `logs:DescribeLogGroups` for log group inventory.
-- CloudWatch Logs `logs:FilterLogEvents` for log event search.\n- CloudWatch Logs `logs:StartQuery` and `logs:GetQueryResults` for Logs Insights queries.
+- CloudWatch Logs `logs:FilterLogEvents` for log event search.
+- CloudWatch Logs `logs:StartQuery` and `logs:GetQueryResults` for Logs Insights queries.
 - MSK `kafka:ListClustersV2` for cluster inventory.
 - MSK `kafka:DescribeClusterV2` for cluster configuration details.
 
@@ -91,14 +97,18 @@ tin-aws ec2 security-groups --region ap-south-1
 tin-aws ec2 volumes --region ap-south-1
 tin-aws ec2 snapshots --region ap-south-1
 tin-aws ec2 network-interfaces --region ap-south-1
-tin-aws ec2 inspect i-0123456789abcdef0 --region ap-south-1\ntin-aws ec2 health i-0123456789abcdef0 --region ap-south-1
+tin-aws ec2 inspect i-0123456789abcdef0 --region ap-south-1
+tin-aws ec2 health i-0123456789abcdef0 --region ap-south-1
 tin-aws s3 buckets --region ap-south-1
 tin-aws s3 objects my-bucket --prefix application/ --region ap-south-1
-tin-aws s3 inspect my-bucket application/config.json --region ap-south-1\ntin-aws s3 security my-bucket --region ap-south-1
+tin-aws s3 inspect my-bucket application/config.json --region ap-south-1
+tin-aws s3 security my-bucket --region ap-south-1
 tin-aws rds instances --region ap-south-1
 tin-aws cloudwatch alarms --region ap-south-1
 tin-aws cloudwatch log-groups --prefix /aws/lambda/ --region ap-south-1
-tin-aws cloudwatch events /aws/lambda/api --filter-pattern 'ERROR' --start-time 2026-12-30T10:00:00Z --end-time 2026-12-30T11:00:00Z --limit 500 --region ap-south-1\ntin-aws cloudwatch insights start /aws/lambda/api --query 'fields @timestamp, @message | filter @message like /ERROR/' --start-time 2026-12-30T10:00:00Z --end-time 2026-12-30T11:00:00Z --region ap-south-1\ntin-aws cloudwatch insights results QUERY_ID --region ap-south-1
+tin-aws cloudwatch events /aws/lambda/api --filter-pattern 'ERROR' --start-time 2026-12-30T10:00:00Z --end-time 2026-12-30T11:00:00Z --limit 500 --region ap-south-1
+tin-aws cloudwatch insights start /aws/lambda/api --query 'fields @timestamp, @message | filter @message like /ERROR/' --start-time 2026-12-30T10:00:00Z --end-time 2026-12-30T11:00:00Z --region ap-south-1
+tin-aws cloudwatch insights results QUERY_ID --region ap-south-1
 tin-aws msk clusters --region ap-south-1
 tin-aws msk clusters --name-prefix production --region ap-south-1
 tin-aws msk describe arn:aws:kafka:ap-south-1:123456789012:cluster/example/00000000-0000-0000-0000-000000000000-1 --region ap-south-1
