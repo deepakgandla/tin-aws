@@ -57,6 +57,7 @@ type ec2VolumeAttachment struct {
 func addEC2ResourceCommands(cmd *cobra.Command, settings *config.Config) {
 	cmd.AddCommand(newEC2SecurityGroupsCommand(settings))
 	cmd.AddCommand(newEC2VolumesCommand(settings))
+	addEC2ExtendedCommands(cmd, settings)
 }
 
 func newEC2SecurityGroupsCommand(settings *config.Config) *cobra.Command {
