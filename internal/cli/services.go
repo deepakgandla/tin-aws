@@ -17,7 +17,7 @@ var plannedServices = []serviceStatus{
 	{Service:"Lambda",Status:"planned"},
 	{Service:"CloudWatch",Status:"partial: metric alarms, log group inventory, log event search and Logs Insights queries"},
 	{Service:"OpenSearch",Status:"planned"},
-	{Service:"MSK",Status:"partial: provisioned and serverless cluster inventory, configuration, broker, topic and consumer group inspection"},
+	{Service:"MSK",Status:"partial: provisioned and serverless cluster inventory, configuration, broker, topic, consumer group and consumer lag inspection"},
 	{Service:"Kinesis",Status:"planned"},
 }
 
