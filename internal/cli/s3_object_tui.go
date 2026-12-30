@@ -73,18 +73,27 @@ func (m s3ObjectBrowserModel) Init() tea.Cmd { return m.loadEntries() }
 
 func (m s3ObjectBrowserModel) loadEntries() tea.Cmd {
 	return func() tea.Msg {
-		out, err := m.client.ListObjectsV2(m.ctx, &s3.ListObjectsV2Input{Bucket:aws.String(m.bucket), Prefix:aws.String(m.prefix), Delimiter:aws.String("/"), MaxKeys:aws.Int32(1000)})
-		if err != nil { return s3BrowserFailedMsg{err} }
-		entries := make([]s3BrowserEntry, 0, len(out.CommonPrefixes)+len(out.Contents))
-		for _, p := range out.CommonPrefixes {
-			key := aws.ToString(p.Prefix)
-			name := strings.TrimPrefix(key, m.prefix)
-			entries = append(entries, s3BrowserEntry{Name:name, Key:key, Prefix:true})
-		}
-		for _, obj := range out.Contents {
-			key := aws.ToString(obj.Key)
-			if key == m.prefix { continue }
-			entries = append(entries, s3BrowserEntry{Name:strings.TrimPrefix(key,m.prefix), Key:key, Size:aws.ToInt64(obj.Size), Modified:obj.LastModified, StorageClass:string(obj.StorageClass)})
+		input := &s3.ListObjectsV2Input{Bucket:aws.String(m.bucket), Prefix:aws.String(m.prefix), Delimiter:aws.String("/"), MaxKeys:aws.Int32(1000)}
+		entries := make([]s3BrowserEntry, 0)
+		seenTokens := make(map[string]struct{})
+		for {
+			out, err := m.client.ListObjectsV2(m.ctx, input)
+			if err != nil { return s3BrowserFailedMsg{err} }
+			for _, p := range out.CommonPrefixes {
+				key := aws.ToString(p.Prefix)
+				name := strings.TrimPrefix(key, m.prefix)
+				entries = append(entries, s3BrowserEntry{Name:name, Key:key, Prefix:true})
+			}
+			for _, obj := range out.Contents {
+				key := aws.ToString(obj.Key)
+				if key == m.prefix { continue }
+				entries = append(entries, s3BrowserEntry{Name:strings.TrimPrefix(key,m.prefix), Key:key, Size:aws.ToInt64(obj.Size), Modified:obj.LastModified, StorageClass:string(obj.StorageClass)})
+			}
+			if !aws.ToBool(out.IsTruncated) || out.NextContinuationToken == nil || aws.ToString(out.NextContinuationToken) == "" { break }
+			token := aws.ToString(out.NextContinuationToken)
+			if _, exists := seenTokens[token]; exists { return s3BrowserFailedMsg{fmt.Errorf("S3 repeated continuation token while listing prefix %q", m.prefix)} }
+			seenTokens[token] = struct{}{}
+			input.ContinuationToken = out.NextContinuationToken
 		}
 		return s3BrowserLoadedMsg{entries}
 	}
