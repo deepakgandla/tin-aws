@@ -100,7 +100,6 @@ func newMSKConsumerGroupsCommand(settings *config.Config) *cobra.Command {
 			return renderMSKGroups(cmd, settings.Output, mapMSKGroups(groups))
 		},
 	}
-	addMSKKafkaAuthFlags(cmd, &auth, &username)
 	describe := &cobra.Command{
 		Use: "describe CLUSTER_ARN GROUP_ID",
 		Short: "Describe a Kafka consumer group and its members",
