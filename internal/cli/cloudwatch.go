@@ -8,6 +8,7 @@ import (
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/cloudwatch"
 	"github.com/aws/aws-sdk-go-v2/service/cloudwatch/types"
+	"github.com/aws/aws-sdk-go-v2/service/cloudwatchlogs"
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/deepakgandla/tin-aws/internal/apperr"
 	"github.com/deepakgandla/tin-aws/internal/config"
@@ -69,6 +70,7 @@ func newCloudWatchCommand(settings *config.Config) *cobra.Command {
 	})
 	cmd.AddCommand(newCloudWatchLogGroupsCommand(settings))
 	cmd.AddCommand(newCloudWatchLogEventsCommand(settings))
+	cmd.AddCommand(newCloudWatchInsightsCommand(settings))
 	return cmd
 }
 
