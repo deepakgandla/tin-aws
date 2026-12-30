@@ -46,7 +46,10 @@ func inspectEC2InstanceHealth(ctx context.Context,client ec2InstanceHealthAPI,in
 	if err!=nil{return ec2InstanceHealthInfo{},fmt.Errorf("describe instance status: %w",err)}
 	if len(result.InstanceStatuses)==0{return ec2InstanceHealthInfo{InstanceID:instanceID,InstanceState:"not_found_or_not_visible",InstanceStatus:"unknown",SystemStatus:"unknown"},nil}
 	status:=result.InstanceStatuses[0]
-	info:=ec2InstanceHealthInfo{InstanceID:instanceID,InstanceState:"unknown",InstanceStatus:"unknown",SystemStatus:"unknown",Events:[]ec2HealthEvent{}}\n\tif status.InstanceState!=nil{info.InstanceState=string(status.InstanceState.Name)}\n\tif status.InstanceStatus!=nil{info.InstanceStatus=string(status.InstanceStatus.Status)}\n\tif status.SystemStatus!=nil{info.SystemStatus=string(status.SystemStatus.Status)}
+	info:=ec2InstanceHealthInfo{InstanceID:instanceID,InstanceState:"unknown",InstanceStatus:"unknown",SystemStatus:"unknown",Events:[]ec2HealthEvent{}}
+	if status.InstanceState!=nil{info.InstanceState=string(status.InstanceState.Name)}
+	if status.InstanceStatus!=nil{info.InstanceStatus=string(status.InstanceStatus.Status)}
+	if status.SystemStatus!=nil{info.SystemStatus=string(status.SystemStatus.Status)}
 	for _,event:=range status.Events{info.Events=append(info.Events,ec2HealthEvent{Code:string(event.Code),Description:aws.ToString(event.Description),NotBefore:event.NotBefore,NotAfter:event.NotAfter})}
 	return info,nil
 }
