@@ -21,6 +21,7 @@ type s3BucketDetails struct {
 }
 
 type s3BucketDetailsAPI interface {
+	s3ObjectBrowserAPI
 	GetBucketVersioning(context.Context, *s3.GetBucketVersioningInput, ...func(*s3.Options)) (*s3.GetBucketVersioningOutput, error)
 	GetBucketEncryption(context.Context, *s3.GetBucketEncryptionInput, ...func(*s3.Options)) (*s3.GetBucketEncryptionOutput, error)
 	GetPublicAccessBlock(context.Context, *s3.GetPublicAccessBlockInput, ...func(*s3.Options)) (*s3.GetPublicAccessBlockOutput, error)
@@ -39,6 +40,8 @@ type s3BrowserModel struct {
 	buckets []s3BucketInfo
 	selected int
 	showDetails bool
+	showObjects bool
+	objects s3ObjectBrowserModel
 	loading bool
 	details s3BucketDetails
 	err string
@@ -64,6 +67,17 @@ func newS3BrowserModel(ctx context.Context, client s3BucketDetailsAPI, buckets [
 func (m s3BrowserModel) Init() tea.Cmd { return nil }
 
 func (m s3BrowserModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
+	if m.showObjects {
+		updated, cmd := m.objects.Update(msg)
+		if objects, ok := updated.(s3ObjectBrowserModel); ok {
+			m.objects = objects
+			if m.objects.exitToParent {
+				m.showObjects = false
+				m.objects.exitToParent = false
+			}
+		}
+		return m, cmd
+	}
 	switch msg := msg.(type) {
 	case tea.WindowSizeMsg:
 		m.height = msg.Height
@@ -84,6 +98,13 @@ func (m s3BrowserModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			if m.selected > 0 { m.selected-- }
 		case "down", "j":
 			if m.selected < len(m.buckets)-1 { m.selected++ }
+		case "o":
+			if len(m.buckets) > 0 {
+				bucket := m.buckets[m.selected]
+				m.objects = newS3ObjectBrowserModel(m.ctx, m.client, bucket.Name, "")
+				m.showObjects = true
+				return m, m.objects.Init()
+			}
 		case "enter":
 			if len(m.buckets) > 0 {
 				m.showDetails = true
@@ -114,11 +135,12 @@ func (m s3BrowserModel) loadDetails(bucket string) tea.Cmd {
 }
 
 func (m s3BrowserModel) View() string {
+	if m.showObjects { return m.objects.View() }
 	if m.showDetails { return m.detailsView() }
 	var b strings.Builder
 	b.WriteString(s3TitleStyle.Render("S3 BUCKETS"))
 	b.WriteString("\n")
-	b.WriteString(s3MutedStyle.Render("↑/↓ Navigate   Enter Open details   q Quit"))
+	b.WriteString(s3MutedStyle.Render("↑/↓ Navigate   Enter Details   o Objects   q Quit"))
 	b.WriteString("\n\n")
 	if len(m.buckets) == 0 {
 		b.WriteString("No buckets found.\n")
