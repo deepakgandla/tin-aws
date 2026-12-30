@@ -22,7 +22,6 @@ type cloudWatchLogGroupInfo struct {
 	RetentionDays *int32 `json:"retention_days,omitempty"`
 	StoredBytes int64 `json:"stored_bytes"`
 	MetricFilterCount int32 `json:"metric_filter_count"`
-	SubscriptionFilterCount int32 `json:"subscription_filter_count"`
 	KMSKeyID string `json:"kms_key_id,omitempty"`
 	CreationTimeMillis int64 `json:"creation_time_millis,omitempty"`
 }
@@ -43,7 +42,7 @@ func listCloudWatchLogGroups(ctx context.Context,client cloudWatchDescribeLogGro
 	input:=&cloudwatchlogs.DescribeLogGroupsInput{LogGroupNamePrefix:aws.String(prefix),Limit:aws.Int32(50)}
 	items:=make([]cloudWatchLogGroupInfo,0)
 	for{page,err:=client.DescribeLogGroups(ctx,input);if err!=nil{return nil,fmt.Errorf("describe log groups: %w",err)}
-		for _,g:=range page.LogGroups{items=append(items,cloudWatchLogGroupInfo{Name:aws.ToString(g.LogGroupName),ARN:aws.ToString(g.Arn),RetentionDays:g.RetentionInDays,StoredBytes:aws.ToInt64(g.StoredBytes),MetricFilterCount:aws.ToInt32(g.MetricFilterCount),SubscriptionFilterCount:aws.ToInt32(g.SubscriptionFilterCount),KMSKeyID:aws.ToString(g.KmsKeyId),CreationTimeMillis:aws.ToInt64(g.CreationTime)})}
+		for _,g:=range page.LogGroups{items=append(items,cloudWatchLogGroupInfo{Name:aws.ToString(g.LogGroupName),ARN:aws.ToString(g.Arn),RetentionDays:g.RetentionInDays,StoredBytes:aws.ToInt64(g.StoredBytes),MetricFilterCount:aws.ToInt32(g.MetricFilterCount),KMSKeyID:aws.ToString(g.KmsKeyId),CreationTimeMillis:aws.ToInt64(g.CreationTime)})}
 		if page.NextToken==nil||aws.ToString(page.NextToken)==""{break};input.NextToken=page.NextToken
 	}
 	return items,nil
@@ -51,6 +50,6 @@ func listCloudWatchLogGroups(ctx context.Context,client cloudWatchDescribeLogGro
 
 func renderCloudWatchLogGroups(cmd *cobra.Command,format string,items []cloudWatchLogGroupInfo)error{
 	if format=="json"{return output.JSON(cmd.OutOrStdout(),items)}
-	rows:=make([][]string,0,len(items));for _,v:=range items{retention:="Never expire";if v.RetentionDays!=nil{retention=fmt.Sprintf("%d days",*v.RetentionDays)};rows=append(rows,[]string{v.Name,retention,fmt.Sprint(v.StoredBytes),fmt.Sprint(v.MetricFilterCount),fmt.Sprint(v.SubscriptionFilterCount),v.KMSKeyID})}
-	return output.Table(cmd.OutOrStdout(),[]string{"LOG GROUP","RETENTION","STORED BYTES","METRIC FILTERS","SUBSCRIPTION FILTERS","KMS KEY"},rows)
+	rows:=make([][]string,0,len(items));for _,v:=range items{retention:="Never expire";if v.RetentionDays!=nil{retention=fmt.Sprintf("%d days",*v.RetentionDays)};rows=append(rows,[]string{v.Name,retention,fmt.Sprint(v.StoredBytes),fmt.Sprint(v.MetricFilterCount),v.KMSKeyID})}
+	return output.Table(cmd.OutOrStdout(),[]string{"LOG GROUP","RETENTION","STORED BYTES","METRIC FILTERS","KMS KEY"},rows)
 }
