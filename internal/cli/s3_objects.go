@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
+	tea "github.com/charmbracelet/bubbletea"
 	"github.com/aws/aws-sdk-go-v2/service/s3"
 	"github.com/deepakgandla/tin-aws/internal/apperr"
 	"github.com/deepakgandla/tin-aws/internal/config"
@@ -30,7 +31,13 @@ func newS3ObjectsCommand(settings *config.Config)*cobra.Command{
 	cmd:=&cobra.Command{Use:"objects BUCKET",Short:"List objects in an S3 bucket",Long:"Lists object keys and metadata under an optional prefix. This command does not download or modify objects. Requires s3:ListBucket.",Args:cobra.ExactArgs(1),RunE:func(cmd *cobra.Command,args []string)error{
 		cfg,err:=loadAWSConfig(cmd.Context(),*settings);if err!=nil{return err}
 		if cfg.Region==""{return fmt.Errorf("AWS region is not configured; pass --region or configure a default region")}
-		items,err:=listS3Objects(cmd.Context(),s3.NewFromConfig(cfg),args[0],prefix);if err!=nil{return apperr.Wrap("list S3 objects",err)}
+		client := s3.NewFromConfig(cfg)
+		if settings.Output != "json" && isInteractiveTerminal() {
+			program := tea.NewProgram(newS3ObjectBrowserModel(cmd.Context(), client, args[0], prefix), tea.WithAltScreen(), tea.WithInput(cmd.InOrStdin()), tea.WithOutput(cmd.OutOrStdout()))
+			_, err := program.Run()
+			return err
+		}
+		items,err:=listS3Objects(cmd.Context(),client,args[0],prefix);if err!=nil{return apperr.Wrap("list S3 objects",err)}
 		return renderS3Objects(cmd,settings.Output,items)
 	}}
 	cmd.Flags().StringVar(&prefix,"prefix","","Only list keys beginning with this prefix")
