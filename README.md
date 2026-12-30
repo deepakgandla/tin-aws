@@ -127,7 +127,7 @@ tin-aws msk consumer-groups lag arn:aws:kafka:ap-south-1:123456789012:cluster/ex
 
 In the interactive EC2 browser, use ↑/↓ to select an instance, Enter for details, and `a` to open state-appropriate actions. Select an action and confirm with `y`; Terminate requires an additional `t` confirmation. Use `r` to refresh and `q` to quit. Running instances support Stop, Reboot and Terminate; stopped instances support Start and Terminate. Transitional and terminated states expose no actions. JSON output is non-interactive.
 
-In the interactive RDS browser, use ↑/↓ to select a DB instance, Enter for details, Esc to return, and `q` to quit. JSON output is non-interactive.
+In the interactive S3 object browser, use ↑/↓ (or `j`/`k`) to navigate. Enter opens a prefix like a folder or inspects an object; Backspace/← moves to the parent prefix. Text-like objects show a bounded preview of at most 64 KiB fetched with an HTTP byte range and held in memory only; the complete object is never downloaded or written to disk. Binary and unknown content types show metadata without a content preview. Esc returns and `q` quits. Use `--output json` for non-interactive inventory.\n\nIn the interactive RDS browser, use ↑/↓ to select a DB instance, Enter for details, Esc to return, and `q` to quit. JSON output is non-interactive.
 
 In the interactive CloudWatch alarm browser, use ↑/↓ to select a metric alarm, Enter for details, Esc to return, and `q` to quit. The browser currently lists metric alarms (not composite alarms); JSON output is non-interactive.
 
