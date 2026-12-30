@@ -68,6 +68,7 @@ func newCloudWatchCommand(settings *config.Config) *cobra.Command {
 		},
 	})
 	cmd.AddCommand(newCloudWatchLogGroupsCommand(settings))
+	cmd.AddCommand(newCloudWatchLogEventsCommand(settings))
 	return cmd
 }
 
