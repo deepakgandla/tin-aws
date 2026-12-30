@@ -8,7 +8,7 @@ The project is being built incrementally to cover AWS services broadly. It is no
 
 ## Status
 
-Early development — v0.10.0 with interactive EC2, S3, RDS and CloudWatch browsers.
+Early development — v0.11.0, expanding EC2, S3 and CloudWatch inventory and troubleshooting workflows.
 
 Implemented:
 - `tin-aws version`
@@ -18,9 +18,13 @@ Implemented:
 - `tin-aws ec2 instances` — interactive instance browser with state-aware Start, Stop, Reboot and Terminate actions; destructive termination requires two confirmations; JSON output remains script-friendly
 - `tin-aws ec2 security-groups` — read-only security group inventory with ingress and egress rule details
 - `tin-aws ec2 volumes` — read-only EBS volume inventory with attachment details
+- `tin-aws ec2 snapshots` — read-only inventory of EBS snapshots owned by the account
+- `tin-aws ec2 network-interfaces` — read-only ENI inventory with IP, attachment, subnet and security group details
 - `tin-aws s3 buckets` — interactive S3 bucket browser with versioning, encryption, public access block and lifecycle details
+- `tin-aws s3 objects BUCKET --prefix PREFIX` — read-only object key and metadata inventory with pagination
 - `tin-aws rds instances` — interactive RDS DB instance browser with engine, endpoint, storage, availability, encryption, network and parameter group details
 - `tin-aws cloudwatch alarms` — interactive metric alarm browser with state, metric, threshold, evaluation and action details
+- `tin-aws cloudwatch log-groups --prefix PREFIX` — read-only CloudWatch Logs group inventory with retention, storage, filters and KMS metadata
 - Shared configuration validation for profile, region, output and log level
 - Reusable JSON and aligned table output
 - Structured JSON logging to stderr
@@ -45,9 +49,13 @@ Implemented:
 - EC2 `ec2:StartInstances`, `ec2:StopInstances`, `ec2:RebootInstances` and `ec2:TerminateInstances` for the corresponding interactive actions.
 - EC2 `ec2:DescribeSecurityGroups` for security group inventory.
 - EC2 `ec2:DescribeVolumes` for EBS volume inventory.
+- EC2 `ec2:DescribeSnapshots` for account-owned EBS snapshot inventory.
+- EC2 `ec2:DescribeNetworkInterfaces` for ENI inventory.
 - S3 `s3:ListAllMyBuckets` and bucket configuration read permissions for the S3 browser.
+- S3 `s3:ListBucket` for object inventory (bucket-scoped).
 - RDS `rds:DescribeDBInstances` for the RDS instance browser.
 - CloudWatch `cloudwatch:DescribeAlarms` for metric alarm inventory.
+- CloudWatch Logs `logs:DescribeLogGroups` for log group inventory.
 
 ## Build from source
 
@@ -71,9 +79,13 @@ tin-aws ec2 instances --region ap-south-1
 tin-aws ec2 instances --profile production --region us-east-1 --output json
 tin-aws ec2 security-groups --region ap-south-1
 tin-aws ec2 volumes --region ap-south-1
+tin-aws ec2 snapshots --region ap-south-1
+tin-aws ec2 network-interfaces --region ap-south-1
 tin-aws s3 buckets --region ap-south-1
+tin-aws s3 objects my-bucket --prefix application/ --region ap-south-1
 tin-aws rds instances --region ap-south-1
 tin-aws cloudwatch alarms --region ap-south-1
+tin-aws cloudwatch log-groups --prefix /aws/lambda/ --region ap-south-1
 ```
 
 In the interactive EC2 browser, use ↑/↓ to select an instance, Enter for details, and `a` to open state-appropriate actions. Select an action and confirm with `y`; Terminate requires an additional `t` confirmation. Use `r` to refresh and `q` to quit. Running instances support Stop, Reboot and Terminate; stopped instances support Start and Terminate. Transitional and terminated states expose no actions. JSON output is non-interactive.
@@ -81,6 +93,8 @@ In the interactive EC2 browser, use ↑/↓ to select an instance, Enter for det
 In the interactive RDS browser, use ↑/↓ to select a DB instance, Enter for details, Esc to return, and `q` to quit. JSON output is non-interactive.
 
 In the interactive CloudWatch alarm browser, use ↑/↓ to select a metric alarm, Enter for details, Esc to return, and `q` to quit. The browser currently lists metric alarms (not composite alarms); JSON output is non-interactive.
+
+The EC2 snapshot and network interface commands, S3 object listing, and CloudWatch Logs group listing support table and JSON output. S3 object listing accepts `--prefix`; CloudWatch log group listing accepts `--prefix`. These inventory commands are read-only.
 
 Global flags:
 - `--profile`: AWS named profile.
