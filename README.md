@@ -8,7 +8,7 @@ The project is being built incrementally to cover AWS services broadly. It is no
 
 ## Status
 
-Early development — v0.9.0 with interactive EC2, S3 and RDS browsers.
+Early development — v0.10.0 with interactive EC2, S3, RDS and CloudWatch browsers.
 
 Implemented:
 - `tin-aws version`
@@ -20,6 +20,7 @@ Implemented:
 - `tin-aws ec2 volumes` — read-only EBS volume inventory with attachment details
 - `tin-aws s3 buckets` — interactive S3 bucket browser with versioning, encryption, public access block and lifecycle details
 - `tin-aws rds instances` — interactive RDS DB instance browser with engine, endpoint, storage, availability, encryption, network and parameter group details
+- `tin-aws cloudwatch alarms` — interactive metric alarm browser with state, metric, threshold, evaluation and action details
 - Shared configuration validation for profile, region, output and log level
 - Reusable JSON and aligned table output
 - Structured JSON logging to stderr
@@ -46,6 +47,7 @@ Implemented:
 - EC2 `ec2:DescribeVolumes` for EBS volume inventory.
 - S3 `s3:ListAllMyBuckets` and bucket configuration read permissions for the S3 browser.
 - RDS `rds:DescribeDBInstances` for the RDS instance browser.
+- CloudWatch `cloudwatch:DescribeAlarms` for metric alarm inventory.
 
 ## Build from source
 
@@ -71,11 +73,14 @@ tin-aws ec2 security-groups --region ap-south-1
 tin-aws ec2 volumes --region ap-south-1
 tin-aws s3 buckets --region ap-south-1
 tin-aws rds instances --region ap-south-1
+tin-aws cloudwatch alarms --region ap-south-1
 ```
 
 In the interactive EC2 browser, use ↑/↓ to select an instance, Enter for details, and `a` to open state-appropriate actions. Select an action and confirm with `y`; Terminate requires an additional `t` confirmation. Use `r` to refresh and `q` to quit. Running instances support Stop, Reboot and Terminate; stopped instances support Start and Terminate. Transitional and terminated states expose no actions. JSON output is non-interactive.
 
 In the interactive RDS browser, use ↑/↓ to select a DB instance, Enter for details, Esc to return, and `q` to quit. JSON output is non-interactive.
+
+In the interactive CloudWatch alarm browser, use ↑/↓ to select a metric alarm, Enter for details, Esc to return, and `q` to quit. The browser currently lists metric alarms (not composite alarms); JSON output is non-interactive.
 
 Global flags:
 - `--profile`: AWS named profile.
