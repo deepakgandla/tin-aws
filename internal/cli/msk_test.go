@@ -18,8 +18,8 @@ func(f *fakeMSKDescribe)DescribeClusterV2(_ context.Context,in *kafka.DescribeCl
 
 func TestListMSKClustersPaginatesAndMapsProvisioned(t *testing.T){
 	client:=&fakeMSKList{pages:[]*kafka.ListClustersV2Output{
-		{ClusterInfoList:[]types.Cluster{{ClusterName:aws.String("orders"),ClusterArn:aws.String("arn:orders"),ClusterType:types.ClusterTypeProvisioned,State:aws.String("ACTIVE"),Provisioned:&types.Provisioned{NumberOfBrokerNodes:aws.Int32(3),CurrentBrokerSoftwareInfo:&types.BrokerSoftwareInfo{KafkaVersion:aws.String("3.6.0")}}}},NextToken:aws.String("next")},
-		{ClusterInfoList:[]types.Cluster{{ClusterName:aws.String("events"),ClusterArn:aws.String("arn:events"),ClusterType:types.ClusterTypeServerless,State:aws.String("ACTIVE")}}},
+		{ClusterInfoList:[]types.Cluster{{ClusterName:aws.String("orders"),ClusterArn:aws.String("arn:orders"),ClusterType:types.ClusterTypeProvisioned,State:types.ClusterStateActive,Provisioned:&types.Provisioned{NumberOfBrokerNodes:aws.Int32(3),CurrentBrokerSoftwareInfo:&types.BrokerSoftwareInfo{KafkaVersion:aws.String("3.6.0")}}}},NextToken:aws.String("next")},
+		{ClusterInfoList:[]types.Cluster{{ClusterName:aws.String("events"),ClusterArn:aws.String("arn:events"),ClusterType:types.ClusterTypeServerless,State:types.ClusterStateActive}}},
 	}}
 	got,err:=listMSKClusters(context.Background(),client,"ord");if err!=nil{t.Fatal(err)}
 	if len(got)!=2||got[0].Name!="orders"||got[0].BrokerCount!=3||got[0].KafkaVersion!="3.6.0"||got[1].Type!="SERVERLESS"{t.Fatalf("unexpected clusters: %+v",got)}
@@ -33,7 +33,7 @@ func TestListMSKClustersRejectsRepeatedToken(t *testing.T){
 
 func TestDescribeMSKClusterMapsConfiguration(t *testing.T){
 	client:=&fakeMSKDescribe{out:&kafka.DescribeClusterV2Output{ClusterInfo:&types.Cluster{
-		ClusterName:aws.String("orders"),ClusterArn:aws.String("arn:orders"),ClusterType:types.ClusterTypeProvisioned,State:aws.String("ACTIVE"),
+		ClusterName:aws.String("orders"),ClusterArn:aws.String("arn:orders"),ClusterType:types.ClusterTypeProvisioned,State:types.ClusterStateActive,
 		Provisioned:&types.Provisioned{
 			NumberOfBrokerNodes:aws.Int32(6),
 			CurrentBrokerSoftwareInfo:&types.BrokerSoftwareInfo{KafkaVersion:aws.String("3.6.0")},
