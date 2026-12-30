@@ -63,6 +63,7 @@ func newS3Command(settings *config.Config) *cobra.Command {
 			return renderS3Buckets(cmd, settings.Output, buckets)
 		},
 	})
+	cmd.AddCommand(newS3ObjectsCommand(settings))
 	return cmd
 }
 
