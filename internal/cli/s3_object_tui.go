@@ -61,6 +61,7 @@ type s3ObjectBrowserModel struct {
 	preview s3ObjectPreview
 	err string
 	height int
+	exitToParent bool
 }
 
 var s3PreviewStyle = lipgloss.NewStyle().Foreground(lipgloss.Color("#CBD5E1"))
@@ -135,6 +136,8 @@ func (m s3ObjectBrowserModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				if i:=strings.LastIndex(trimmed,"/"); i>=0 {m.prefix=trimmed[:i+1]} else {m.prefix=""}
 				m.selected=0; m.loading=true; return m,m.loadEntries()
 			}
+			m.exitToParent = true
+			return m,nil
 		case "enter":
 			if m.loading || len(m.entries)==0 { return m,nil }
 			entry:=m.entries[m.selected]
