@@ -36,5 +36,6 @@ func newRootCommand() *cobra.Command {
 	cmd.AddCommand(newS3Command(&cfg))
 	cmd.AddCommand(newRDSCommand(&cfg))
 	cmd.AddCommand(newCloudWatchCommand(&cfg))
+	cmd.AddCommand(newMSKCommand(&cfg))
 	return cmd
 }
