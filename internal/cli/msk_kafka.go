@@ -117,7 +117,7 @@ func newMSKConsumerGroupsCommand(settings *config.Config) *cobra.Command {
 			return renderMSKGroupDetail(cmd, settings.Output, mapMSKGroupDetail(group))
 		},
 	}
-	cmd.AddCommand(describe)
+	cmd.AddCommand(describe, newMSKConsumerGroupLagCommand(settings, &auth, &username))
 	addMSKKafkaAuthFlags(cmd, &auth, &username)
 	return cmd
 }
