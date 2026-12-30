@@ -77,9 +77,6 @@ func listRDSInstances(ctx context.Context, client rdsDescribeAPI) ([]rdsInstance
 			return nil, fmt.Errorf("describe DB instances: %w", err)
 		}
 		for _, db := range page.DBInstances {
-			if db == nil {
-				continue
-			}
 			info := rdsInstanceInfo{
 				Identifier: aws.ToString(db.DBInstanceIdentifier),
 				Status: aws.ToString(db.DBInstanceStatus),
