@@ -38,7 +38,6 @@ type mskGroupInfo struct {
 	Group string `json:"group"`
 	State string `json:"state,omitempty"`
 	ProtocolType string `json:"protocol_type,omitempty"`
-	GroupType string `json:"group_type,omitempty"`
 	Coordinator int32 `json:"coordinator"`
 }
 
