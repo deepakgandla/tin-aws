@@ -8,7 +8,7 @@ The project is being built incrementally to cover AWS services broadly. It is no
 
 ## Status
 
-Early development — v0.15.0, adding MSK broker-level inventory.
+Early development — v0.16.0, adding MSK Kafka topic and consumer-group inspection.
 
 Implemented:
 - `tin-aws version`
@@ -34,6 +34,8 @@ Implemented:
 - `tin-aws msk clusters` — list provisioned and serverless MSK clusters, with optional name-prefix filtering
 - `tin-aws msk describe CLUSTER_ARN` — inspect Kafka version, broker count/type/storage, authentication, encryption, monitoring and subnets
 - `tin-aws msk brokers CLUSTER_ARN` — inspect individual broker IDs, instance types, private IPs, subnets, ENIs, Kafka versions and client endpoints
+- `tin-aws msk topics CLUSTER_ARN` — list Kafka topics, partition counts, replication factors and offline partitions
+- `tin-aws msk consumer-groups CLUSTER_ARN` and `tin-aws msk consumer-groups describe CLUSTER_ARN GROUP_ID` — inspect consumer group state, protocol and member clients
 - Shared configuration validation for profile, region, output and log level
 - Reusable JSON and aligned table output
 - Structured JSON logging to stderr
@@ -74,6 +76,7 @@ Implemented:
 - MSK `kafka:ListClustersV2` for cluster inventory.
 - MSK `kafka:DescribeClusterV2` for cluster configuration details.
 - MSK `kafka:ListNodes` for broker-level inventory.
+- MSK `kafka:GetBootstrapBrokers` plus Kafka data-plane IAM permissions `kafka-cluster:Connect`, `kafka-cluster:DescribeTopic`, and `kafka-cluster:DescribeGroup` for topic and consumer-group inspection. For SCRAM, configure the matching Kafka ACLs.
 
 ## Build from source
 
@@ -115,6 +118,9 @@ tin-aws msk clusters --region ap-south-1
 tin-aws msk clusters --name-prefix production --region ap-south-1
 tin-aws msk describe arn:aws:kafka:ap-south-1:123456789012:cluster/example/00000000-0000-0000-0000-000000000000-1 --region ap-south-1
 tin-aws msk brokers arn:aws:kafka:ap-south-1:123456789012:cluster/example/00000000-0000-0000-0000-000000000000-1 --region ap-south-1
+tin-aws msk topics arn:aws:kafka:ap-south-1:123456789012:cluster/example/00000000-0000-0000-0000-000000000000-1 --region ap-south-1
+tin-aws msk consumer-groups arn:aws:kafka:ap-south-1:123456789012:cluster/example/00000000-0000-0000-0000-000000000000-1 --region ap-south-1
+tin-aws msk consumer-groups describe arn:aws:kafka:ap-south-1:123456789012:cluster/example/00000000-0000-0000-0000-000000000000-1 my-consumer-group --region ap-south-1
 ```
 
 In the interactive EC2 browser, use ↑/↓ to select an instance, Enter for details, and `a` to open state-appropriate actions. Select an action and confirm with `y`; Terminate requires an additional `t` confirmation. Use `r` to refresh and `q` to quit. Running instances support Stop, Reboot and Terminate; stopped instances support Start and Terminate. Transitional and terminated states expose no actions. JSON output is non-interactive.
@@ -122,6 +128,8 @@ In the interactive EC2 browser, use ↑/↓ to select an instance, Enter for det
 In the interactive RDS browser, use ↑/↓ to select a DB instance, Enter for details, Esc to return, and `q` to quit. JSON output is non-interactive.
 
 In the interactive CloudWatch alarm browser, use ↑/↓ to select a metric alarm, Enter for details, Esc to return, and `q` to quit. The browser currently lists metric alarms (not composite alarms); JSON output is non-interactive.
+
+MSK Kafka data-plane commands use the cluster bootstrap endpoint selected from the cluster ARN. IAM authentication is the default and uses the AWS SDK credential chain; SCRAM-SHA-256 and SCRAM-SHA-512 are also supported. For SCRAM, set `TIN_AWS_KAFKA_PASSWORD` in the environment and pass `--username`; never put passwords in command-line arguments. All Kafka metadata and consumer-group commands are read-only and use TLS.
 
 The EC2 snapshot and network interface commands, S3 object listing, and CloudWatch Logs group listing support table and JSON output. S3 object listing accepts `--prefix`; CloudWatch log group listing accepts `--prefix`. These inventory and inspection commands are read-only. EC2 instance inspection combines instance details with attached EBS and network resources. S3 object inspection uses HeadObject and does not download object contents. CloudWatch event search supports an optional filter pattern, stream prefix, RFC3339 time bounds and result limit. S3 security analysis runs checks independently and reports controls that are unavailable due to missing permissions. Logs Insights queries are asynchronous: start a query, then retrieve results using its query ID.
 
