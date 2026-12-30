@@ -75,7 +75,7 @@ func newMSKTopicsCommand(settings *config.Config) *cobra.Command {
 			admin, closeClient, err := newMSKKafkaAdmin(cmd.Context(), *settings, args[0], auth, username)
 			if err != nil { return apperr.Wrap("connect to MSK Kafka API", err) }
 			defer closeClient()
-			details, err := admin.ListTopics(cmd.Context())
+			details, err := admin.ListTopicsWithInternal(cmd.Context())
 			if err != nil { return apperr.Wrap("list Kafka topics", err) }
 			if err := details.Error(); err != nil { return apperr.Wrap("read Kafka topic metadata", err) }
 			return renderMSKTopics(cmd, settings.Output, mapMSKTopics(details))
@@ -189,7 +189,7 @@ func mapMSKTopics(details kadm.TopicDetails) []mskTopicInfo {
 func mapMSKGroups(groups kadm.ListedGroups) []mskGroupInfo {
 	items := make([]mskGroupInfo, 0, len(groups))
 	for _, group := range groups.Sorted() {
-		items = append(items, mskGroupInfo{Group: group.Group, State: group.State, ProtocolType: group.ProtocolType, GroupType: group.GroupType, Coordinator: group.Coordinator})
+		items = append(items, mskGroupInfo{Group: group.Group, State: group.State, ProtocolType: group.ProtocolType, Coordinator: group.Coordinator})
 	}
 	return items
 }
@@ -214,8 +214,8 @@ func renderMSKTopics(cmd *cobra.Command, format string, items []mskTopicInfo) er
 func renderMSKGroups(cmd *cobra.Command, format string, items []mskGroupInfo) error {
 	if format == "json" { return output.JSON(cmd.OutOrStdout(), items) }
 	rows := make([][]string, 0, len(items))
-	for _, item := range items { rows = append(rows, []string{item.Group, item.State, item.ProtocolType, item.GroupType, fmt.Sprintf("%d", item.Coordinator)}) }
-	return output.Table(cmd.OutOrStdout(), []string{"GROUP", "STATE", "PROTOCOL", "TYPE", "COORDINATOR"}, rows)
+	for _, item := range items { rows = append(rows, []string{item.Group, item.State, item.ProtocolType, fmt.Sprintf("%d", item.Coordinator)}) }
+	return output.Table(cmd.OutOrStdout(), []string{"GROUP", "STATE", "PROTOCOL", "COORDINATOR"}, rows)
 }
 
 func renderMSKGroupDetail(cmd *cobra.Command, format string, info mskGroupDetailInfo) error {
