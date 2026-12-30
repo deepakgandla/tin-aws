@@ -173,7 +173,7 @@ func getMSKBootstrapBrokers(ctx context.Context, client mskBootstrapAPI, arn, au
 	case "scram-sha-512", "scram-sha-256": raw = awsSDK.ToString(result.BootstrapBrokerStringSaslScram)
 	}
 	if strings.TrimSpace(raw) == "" { return nil, fmt.Errorf("cluster does not expose a bootstrap endpoint for %s authentication", auth) }
-	return strings.Split(strings.ReplaceAll(raw, " ", ","), ","), nil
+	return strings.Fields(strings.ReplaceAll(raw, ",", " ")), nil
 }
 
 func mapMSKTopics(details kadm.TopicDetails) []mskTopicInfo {
