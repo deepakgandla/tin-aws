@@ -20,7 +20,7 @@ func TestInspectEC2InstanceMapsAttachedResources(t *testing.T){
 		NetworkInterfaces:[]types.InstanceNetworkInterface{{NetworkInterfaceId:aws.String("eni-1"),PrivateIpAddress:aws.String("10.0.0.5"),SubnetId:aws.String("subnet-1"),VpcId:aws.String("vpc-1"),Attachment:&types.InstanceNetworkInterfaceAttachment{DeviceIndex:aws.Int32(0)},Groups:[]types.GroupIdentifier{{GroupId:aws.String("sg-1")}}}},
 	}}}}}}
 	got,err:=inspectEC2Instance(context.Background(),client,"i-123");if err!=nil{t.Fatal(err)}
-	if aws.ToString(client.input.InstanceIds[0])!="i-123"{t.Fatalf("instance ID not passed: %+v",client.input)}
+	if client.input.InstanceIds[0]!="i-123"{t.Fatalf("instance ID not passed: %+v",client.input)}
 	if got.Instance.InstanceID!="i-123"||len(got.Volumes)!=1||got.Volumes[0].VolumeID!="vol-1"||!got.Volumes[0].DeleteOnTermination{t.Fatalf("unexpected volumes: %+v",got)}
 	if len(got.NetworkInterfaces)!=1||got.NetworkInterfaces[0].InterfaceID!="eni-1"||got.NetworkInterfaces[0].DeviceIndex!=0||got.NetworkInterfaces[0].VPCID!="vpc-1"||len(got.NetworkInterfaces[0].SecurityGroups)!=1{t.Fatalf("unexpected ENIs: %+v",got.NetworkInterfaces)}
 }
