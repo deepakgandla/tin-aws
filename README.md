@@ -8,7 +8,7 @@ The project is being built incrementally to cover AWS services broadly. It is no
 
 ## Status
 
-Early development — v0.14.0, adding MSK cluster inventory and configuration inspection.
+Early development — v0.15.0, adding MSK broker-level inventory.
 
 Implemented:
 - `tin-aws version`
@@ -33,6 +33,7 @@ Implemented:
 - `tin-aws cloudwatch insights start LOG_GROUP` and `tin-aws cloudwatch insights results QUERY_ID` — start asynchronous Logs Insights queries and retrieve their status/results
 - `tin-aws msk clusters` — list provisioned and serverless MSK clusters, with optional name-prefix filtering
 - `tin-aws msk describe CLUSTER_ARN` — inspect Kafka version, broker count/type/storage, authentication, encryption, monitoring and subnets
+- `tin-aws msk brokers CLUSTER_ARN` — inspect individual broker IDs, instance types, private IPs, subnets, ENIs, Kafka versions and client endpoints
 - Shared configuration validation for profile, region, output and log level
 - Reusable JSON and aligned table output
 - Structured JSON logging to stderr
@@ -72,6 +73,7 @@ Implemented:
 - CloudWatch Logs `logs:StartQuery` and `logs:GetQueryResults` for Logs Insights queries.
 - MSK `kafka:ListClustersV2` for cluster inventory.
 - MSK `kafka:DescribeClusterV2` for cluster configuration details.
+- MSK `kafka:ListNodes` for broker-level inventory.
 
 ## Build from source
 
@@ -112,6 +114,7 @@ tin-aws cloudwatch insights results QUERY_ID --region ap-south-1
 tin-aws msk clusters --region ap-south-1
 tin-aws msk clusters --name-prefix production --region ap-south-1
 tin-aws msk describe arn:aws:kafka:ap-south-1:123456789012:cluster/example/00000000-0000-0000-0000-000000000000-1 --region ap-south-1
+tin-aws msk brokers arn:aws:kafka:ap-south-1:123456789012:cluster/example/00000000-0000-0000-0000-000000000000-1 --region ap-south-1
 ```
 
 In the interactive EC2 browser, use ↑/↓ to select an instance, Enter for details, and `a` to open state-appropriate actions. Select an action and confirm with `y`; Terminate requires an additional `t` confirmation. Use `r` to refresh and `q` to quit. Running instances support Stop, Reboot and Terminate; stopped instances support Start and Terminate. Transitional and terminated states expose no actions. JSON output is non-interactive.
@@ -134,7 +137,7 @@ Logs are written as structured JSON to stderr; command results go to stdout so t
 
 1. Foundation: CLI, configuration, profiles, regions, output and safety conventions.
 2. Core services: expand EC2 and S3 inventory, then IAM, VPC, RDS, Lambda and CloudWatch.
-3. Advanced services: OpenSearch, MSK, Kinesis, ECS, EKS and more.
+3. Advanced services: expand MSK broker and Kafka data-plane visibility, then OpenSearch, Kinesis, ECS, EKS and more.
 4. Intelligence: troubleshooting, cost analysis, configuration analysis and security checks.
 5. Distribution: CI, release binaries, package managers and documentation.
 
