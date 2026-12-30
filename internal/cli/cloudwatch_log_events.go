@@ -50,13 +50,16 @@ func newCloudWatchLogEventsCommand(settings *config.Config)*cobra.Command{
 
 func listCloudWatchLogEvents(ctx context.Context,client cloudWatchFilterLogEventsAPI,group,pattern,streamPrefix string,start,end *int64,limit int32)([]cloudWatchLogEventInfo,error){
 	if limit<1||limit>10000{return nil,fmt.Errorf("limit must be between 1 and 10000")}
-	input:=&cloudwatchlogs.FilterLogEventsInput{LogGroupName:aws.String(group),FilterPattern:aws.String(pattern),LogStreamNamePrefix:aws.String(streamPrefix),StartTime:start,EndTime:end,Limit:aws.Int32(limit)}
+	var filter,stream *string
+	if pattern!=""{filter=aws.String(pattern)}
+	if streamPrefix!=""{stream=aws.String(streamPrefix)}
+	input:=&cloudwatchlogs.FilterLogEventsInput{LogGroupName:aws.String(group),FilterPattern:filter,LogStreamNamePrefix:stream,StartTime:start,EndTime:end,Limit:aws.Int32(limit)}
 	items:=make([]cloudWatchLogEventInfo,0)
 	for len(items)<int(limit){
 		remaining:=int32(int(limit)-len(items));input.Limit=aws.Int32(remaining)
 		page,err:=client.FilterLogEvents(ctx,input);if err!=nil{return nil,fmt.Errorf("filter log events: %w",err)}
 		for _,event:=range page.Events{items=append(items,cloudWatchLogEventInfo{Timestamp:event.Timestamp,IngestionTime:event.IngestionTime,LogStreamName:aws.ToString(event.LogStreamName),EventID:aws.ToString(event.EventId),Message:aws.ToString(event.Message)});if len(items)>=int(limit){break}}
-		if page.NextToken==nil||aws.ToString(page.NextToken)==""{break}
+		if page.NextToken==nil||aws.ToString(page.NextToken)==""||aws.ToString(page.NextToken)==aws.ToString(input.NextToken){break}
 		input.NextToken=page.NextToken
 	}
 	return items,nil
