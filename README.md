@@ -8,7 +8,7 @@ The project is being built incrementally to cover AWS services broadly. It is no
 
 ## Status
 
-Early development — v0.16.0, adding MSK Kafka topic and consumer-group inspection.
+Early development — v0.17.0, adding MSK consumer-group lag analysis.
 
 Implemented:
 - `tin-aws version`
@@ -36,6 +36,7 @@ Implemented:
 - `tin-aws msk brokers CLUSTER_ARN` — inspect individual broker IDs, instance types, private IPs, subnets, ENIs, Kafka versions and client endpoints
 - `tin-aws msk topics CLUSTER_ARN` — list Kafka topics, partition counts, replication factors and offline partitions
 - `tin-aws msk consumer-groups CLUSTER_ARN` and `tin-aws msk consumer-groups describe CLUSTER_ARN GROUP_ID` — inspect consumer group state, protocol and member clients
+- `tin-aws msk consumer-groups lag CLUSTER_ARN GROUP_ID` — calculate per-partition committed offsets, log-end offsets and consumer lag, with a total
 - Shared configuration validation for profile, region, output and log level
 - Reusable JSON and aligned table output
 - Structured JSON logging to stderr
@@ -121,6 +122,7 @@ tin-aws msk brokers arn:aws:kafka:ap-south-1:123456789012:cluster/example/000000
 tin-aws msk topics arn:aws:kafka:ap-south-1:123456789012:cluster/example/00000000-0000-0000-0000-000000000000-1 --region ap-south-1
 tin-aws msk consumer-groups arn:aws:kafka:ap-south-1:123456789012:cluster/example/00000000-0000-0000-0000-000000000000-1 --region ap-south-1
 tin-aws msk consumer-groups describe arn:aws:kafka:ap-south-1:123456789012:cluster/example/00000000-0000-0000-0000-000000000000-1 my-consumer-group --region ap-south-1
+tin-aws msk consumer-groups lag arn:aws:kafka:ap-south-1:123456789012:cluster/example/00000000-0000-0000-0000-000000000000-1 my-consumer-group --region ap-south-1
 ```
 
 In the interactive EC2 browser, use ↑/↓ to select an instance, Enter for details, and `a` to open state-appropriate actions. Select an action and confirm with `y`; Terminate requires an additional `t` confirmation. Use `r` to refresh and `q` to quit. Running instances support Stop, Reboot and Terminate; stopped instances support Start and Terminate. Transitional and terminated states expose no actions. JSON output is non-interactive.
