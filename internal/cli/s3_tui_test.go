@@ -80,3 +80,16 @@ func TestS3BrowserReturnsFromObjectBrowserToBucketList(t *testing.T) {
 		t.Fatal("expected to return to bucket list")
 	}
 }
+
+
+func TestS3BrowserKeepsBucketDetailsAction(t *testing.T) {
+	model := newS3BrowserModel(context.Background(), nil, []s3BucketInfo{{Name: "bucket-one"}})
+	updated, cmd := model.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	model = updated.(s3BrowserModel)
+	if !model.showDetails {
+		t.Fatal("expected Enter to open existing bucket details")
+	}
+	if cmd == nil {
+		t.Fatal("expected bucket details loading command")
+	}
+}
