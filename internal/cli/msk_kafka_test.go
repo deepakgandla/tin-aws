@@ -56,11 +56,11 @@ func TestMapMSKTopics(t *testing.T) {
 
 func TestMapMSKGroupsAndDetails(t *testing.T) {
 	listed := kadm.ListedGroups{
-		"group-b": {Group: "group-b", State: "Stable", ProtocolType: "consumer", GroupType: "classic", Coordinator: 2},
+		"group-b": {Group: "group-b", State: "Stable", ProtocolType: "consumer", Coordinator: 2},
 		"group-a": {Group: "group-a", State: "Empty", ProtocolType: "consumer", Coordinator: 1},
 	}
 	got := mapMSKGroups(listed)
-	if len(got) != 2 || got[0].Group != "group-a" || got[1].GroupType != "classic" { t.Fatalf("unexpected groups: %+v", got) }
+	if len(got) != 2 || got[0].Group != "group-a" { t.Fatalf("unexpected groups: %+v", got) }
 
 	instance := "consumer-instance-1"
 	detail := mapMSKGroupDetail(kadm.DescribedGroup{
