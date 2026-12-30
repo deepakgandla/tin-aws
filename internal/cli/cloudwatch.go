@@ -104,9 +104,7 @@ func listCloudWatchAlarms(ctx context.Context, client cloudWatchDescribeAlarmsAP
 				OKActions: append([]string(nil), alarm.OKActions...),
 			}
 			for _, dimension := range alarm.Dimensions {
-				if dimension != nil {
-					info.Dimensions = append(info.Dimensions, fmt.Sprintf("%s=%s", aws.ToString(dimension.Name), aws.ToString(dimension.Value)))
-				}
+				info.Dimensions = append(info.Dimensions, fmt.Sprintf("%s=%s", aws.ToString(dimension.Name), aws.ToString(dimension.Value)))
 			}
 			alarms = append(alarms, info)
 		}
