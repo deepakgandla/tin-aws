@@ -8,7 +8,7 @@ import (
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/cloudwatch"
 	"github.com/aws/aws-sdk-go-v2/service/cloudwatch/types"
-	"github.com/charmbracelet/bubbletea"
+	tea "github.com/charmbracelet/bubbletea"
 	"github.com/deepakgandla/tin-aws/internal/apperr"
 	"github.com/deepakgandla/tin-aws/internal/config"
 	"github.com/deepakgandla/tin-aws/internal/output"
@@ -62,7 +62,7 @@ func newCloudWatchCommand(settings *config.Config) *cobra.Command {
 			if settings.Output == "json" || !isInteractiveTerminal() {
 				return renderCloudWatchAlarms(cmd, settings.Output, alarms)
 			}
-			program := bubbletea.NewProgram(newCloudWatchAlarmBrowserModel(alarms), bubbletea.WithAltScreen(), bubbletea.WithInput(cmd.InOrStdin()), bubbletea.WithOutput(cmd.OutOrStdout()))
+			program := tea.NewProgram(newCloudWatchAlarmBrowserModel(alarms), tea.WithAltScreen(), tea.WithInput(cmd.InOrStdin()), tea.WithOutput(cmd.OutOrStdout()))
 			_, err = program.Run()
 			return err
 		},
@@ -84,9 +84,6 @@ func listCloudWatchAlarms(ctx context.Context, client cloudWatchDescribeAlarmsAP
 			return nil, fmt.Errorf("describe metric alarms: %w", err)
 		}
 		for _, alarm := range page.MetricAlarms {
-			if alarm == nil {
-				continue
-			}
 			info := cloudWatchAlarmInfo{
 				Name: aws.ToString(alarm.AlarmName),
 				ARN: aws.ToString(alarm.AlarmArn),
