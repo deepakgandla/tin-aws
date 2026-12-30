@@ -18,7 +18,7 @@ var plannedServices = []serviceStatus{
 	{Service: "VPC", Status: "planned"},
 	{Service: "RDS", Status: "partial: interactive DB instance browser"},
 	{Service: "Lambda", Status: "planned"},
-	{Service: "CloudWatch", Status: "planned"},
+	{Service: "CloudWatch", Status: "partial: interactive metric alarm browser"},
 	{Service: "OpenSearch", Status: "planned"},
 	{Service: "MSK", Status: "planned"},
 	{Service: "Kinesis", Status: "planned"},
