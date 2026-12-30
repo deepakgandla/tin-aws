@@ -55,7 +55,7 @@ func newMSKCommand(settings *config.Config) *cobra.Command {
 		info,err:=describeMSKCluster(cmd.Context(),kafka.NewFromConfig(cfg),args[0]);if err!=nil{return apperr.Wrap("describe MSK cluster",err)}
 		return renderMSKCluster(cmd,settings.Output,info)
 	}}
-	cmd.AddCommand(clusters,describe)
+	cmd.AddCommand(clusters,describe,newMSKBrokersCommand(settings))
 	return cmd
 }
 
