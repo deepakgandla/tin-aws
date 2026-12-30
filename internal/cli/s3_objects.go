@@ -28,7 +28,7 @@ type s3ObjectInfo struct {
 
 func newS3ObjectsCommand(settings *config.Config)*cobra.Command{
 	var prefix string
-	cmd:=&cobra.Command{Use:"objects BUCKET",Short:"List objects in an S3 bucket",Long:"Lists object keys and metadata under an optional prefix. This command does not download or modify objects. Requires s3:ListBucket.",Args:cobra.ExactArgs(1),RunE:func(cmd *cobra.Command,args []string)error{
+	cmd:=&cobra.Command{Use:"objects BUCKET",Short:"List objects in an S3 bucket",Long:"Lists object keys and metadata under an optional prefix. In an interactive terminal, browse prefixes and preview up to 64 KiB of supported text objects using a ranged read; no object is saved locally. Requires s3:ListBucket and s3:GetObject for previews.",Args:cobra.ExactArgs(1),RunE:func(cmd *cobra.Command,args []string)error{
 		cfg,err:=loadAWSConfig(cmd.Context(),*settings);if err!=nil{return err}
 		if cfg.Region==""{return fmt.Errorf("AWS region is not configured; pass --region or configure a default region")}
 		client := s3.NewFromConfig(cfg)
