@@ -7,7 +7,6 @@ import (
 
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/s3"
-	"github.com/aws/aws-sdk-go-v2/service/s3/types"
 	"github.com/deepakgandla/tin-aws/internal/apperr"
 	"github.com/deepakgandla/tin-aws/internal/config"
 	"github.com/deepakgandla/tin-aws/internal/output"
@@ -55,4 +54,3 @@ func renderS3Objects(cmd *cobra.Command,format string,items []s3ObjectInfo)error
 	return output.Table(cmd.OutOrStdout(),[]string{"KEY","SIZE BYTES","STORAGE CLASS","LAST MODIFIED","ETAG"},rows)
 }
 
-var _ = types.ObjectStorageClassStandard
