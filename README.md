@@ -8,7 +8,7 @@ The project is being built incrementally to cover AWS services broadly. It is no
 
 ## Status
 
-Early development — v0.13.0, adding EC2 health checks, S3 security analysis and CloudWatch Logs Insights.
+Early development — v0.14.0, adding MSK cluster inventory and configuration inspection.
 
 Implemented:
 - `tin-aws version`
@@ -28,6 +28,8 @@ Implemented:
 - `tin-aws cloudwatch alarms` — interactive metric alarm browser with state, metric, threshold, evaluation and action details
 - `tin-aws cloudwatch log-groups --prefix PREFIX` — read-only CloudWatch Logs group inventory with retention, storage, filters and KMS metadata
 - `tin-aws cloudwatch events LOG_GROUP` — search log events by filter pattern, stream prefix and RFC3339 time range\n- `tin-aws cloudwatch insights start LOG_GROUP` and `tin-aws cloudwatch insights results QUERY_ID` — start asynchronous Logs Insights queries and retrieve their status/results
+- `tin-aws msk clusters` — list provisioned and serverless MSK clusters, with optional name-prefix filtering
+- `tin-aws msk describe CLUSTER_ARN` — inspect Kafka version, broker count/type/storage, authentication, encryption, monitoring and subnets
 - Shared configuration validation for profile, region, output and log level
 - Reusable JSON and aligned table output
 - Structured JSON logging to stderr
@@ -62,6 +64,8 @@ Implemented:
 - CloudWatch `cloudwatch:DescribeAlarms` for metric alarm inventory.
 - CloudWatch Logs `logs:DescribeLogGroups` for log group inventory.
 - CloudWatch Logs `logs:FilterLogEvents` for log event search.\n- CloudWatch Logs `logs:StartQuery` and `logs:GetQueryResults` for Logs Insights queries.
+- MSK `kafka:ListClustersV2` for cluster inventory.
+- MSK `kafka:DescribeClusterV2` for cluster configuration details.
 
 ## Build from source
 
@@ -95,6 +99,9 @@ tin-aws rds instances --region ap-south-1
 tin-aws cloudwatch alarms --region ap-south-1
 tin-aws cloudwatch log-groups --prefix /aws/lambda/ --region ap-south-1
 tin-aws cloudwatch events /aws/lambda/api --filter-pattern 'ERROR' --start-time 2026-12-30T10:00:00Z --end-time 2026-12-30T11:00:00Z --limit 500 --region ap-south-1\ntin-aws cloudwatch insights start /aws/lambda/api --query 'fields @timestamp, @message | filter @message like /ERROR/' --start-time 2026-12-30T10:00:00Z --end-time 2026-12-30T11:00:00Z --region ap-south-1\ntin-aws cloudwatch insights results QUERY_ID --region ap-south-1
+tin-aws msk clusters --region ap-south-1
+tin-aws msk clusters --name-prefix production --region ap-south-1
+tin-aws msk describe arn:aws:kafka:ap-south-1:123456789012:cluster/example/00000000-0000-0000-0000-000000000000-1 --region ap-south-1
 ```
 
 In the interactive EC2 browser, use ↑/↓ to select an instance, Enter for details, and `a` to open state-appropriate actions. Select an action and confirm with `y`; Terminate requires an additional `t` confirmation. Use `r` to refresh and `q` to quit. Running instances support Stop, Reboot and Terminate; stopped instances support Start and Terminate. Transitional and terminated states expose no actions. JSON output is non-interactive.
