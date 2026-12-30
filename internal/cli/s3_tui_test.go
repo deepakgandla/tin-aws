@@ -50,3 +50,33 @@ func TestS3BrowserSelectionDoesNotMovePastBounds(t *testing.T) {
 		t.Fatalf("selected at lower bound = %d, want 0", model.selected)
 	}
 }
+
+
+func TestS3BrowserOpensObjectBrowserForSelectedBucket(t *testing.T) {
+	model := newS3BrowserModel(context.Background(), nil, []s3BucketInfo{
+		{Name: "bucket-one"},
+		{Name: "bucket-two"},
+	})
+	updated, cmd := model.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'o'}})
+	model = updated.(s3BrowserModel)
+	if !model.showObjects {
+		t.Fatal("expected object browser to open")
+	}
+	if model.objects.bucket != "bucket-one" {
+		t.Fatalf("object browser bucket = %q, want bucket-one", model.objects.bucket)
+	}
+	if cmd == nil {
+		t.Fatal("expected object listing command")
+	}
+}
+
+func TestS3BrowserReturnsFromObjectBrowserToBucketList(t *testing.T) {
+	model := newS3BrowserModel(context.Background(), nil, []s3BucketInfo{{Name: "bucket-one"}})
+	model.showObjects = true
+	model.objects = newS3ObjectBrowserModel(context.Background(), nil, "bucket-one", "")
+	updated, _ := model.Update(tea.KeyMsg{Type: tea.KeyBackspace})
+	model = updated.(s3BrowserModel)
+	if model.showObjects {
+		t.Fatal("expected to return to bucket list")
+	}
+}
