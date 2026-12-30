@@ -8,7 +8,7 @@ The project is being built incrementally to cover AWS services broadly. It is no
 
 ## Status
 
-Early development — v0.12.0, adding cross-resource inspection and CloudWatch log event search.
+Early development — v0.13.0, adding EC2 health checks, S3 security analysis and CloudWatch Logs Insights.
 
 Implemented:
 - `tin-aws version`
@@ -20,14 +20,14 @@ Implemented:
 - `tin-aws ec2 volumes` — read-only EBS volume inventory with attachment details
 - `tin-aws ec2 snapshots` — read-only inventory of EBS snapshots owned by the account
 - `tin-aws ec2 network-interfaces` — read-only ENI inventory with IP, attachment, subnet and security group details
-- `tin-aws ec2 inspect INSTANCE_ID` — inspect an instance and its attached EBS volumes, ENIs and security groups
+- `tin-aws ec2 inspect INSTANCE_ID` — inspect an instance and its attached EBS volumes, ENIs and security groups\n- `tin-aws ec2 health INSTANCE_ID` — inspect EC2 instance and system status checks plus scheduled events
 - `tin-aws s3 buckets` — interactive S3 bucket browser with versioning, encryption, public access block and lifecycle details
 - `tin-aws s3 objects BUCKET --prefix PREFIX` — read-only object key and metadata inventory with pagination
-- `tin-aws s3 inspect BUCKET KEY` — inspect object headers, encryption, version and user metadata without downloading contents
+- `tin-aws s3 inspect BUCKET KEY` — inspect object headers, encryption, version and user metadata without downloading contents\n- `tin-aws s3 security BUCKET` — analyze public access block, bucket policy status, default encryption, versioning and server access logging
 - `tin-aws rds instances` — interactive RDS DB instance browser with engine, endpoint, storage, availability, encryption, network and parameter group details
 - `tin-aws cloudwatch alarms` — interactive metric alarm browser with state, metric, threshold, evaluation and action details
 - `tin-aws cloudwatch log-groups --prefix PREFIX` — read-only CloudWatch Logs group inventory with retention, storage, filters and KMS metadata
-- `tin-aws cloudwatch events LOG_GROUP` — search log events by filter pattern, stream prefix and RFC3339 time range
+- `tin-aws cloudwatch events LOG_GROUP` — search log events by filter pattern, stream prefix and RFC3339 time range\n- `tin-aws cloudwatch insights start LOG_GROUP` and `tin-aws cloudwatch insights results QUERY_ID` — start asynchronous Logs Insights queries and retrieve their status/results
 - Shared configuration validation for profile, region, output and log level
 - Reusable JSON and aligned table output
 - Structured JSON logging to stderr
@@ -54,14 +54,14 @@ Implemented:
 - EC2 `ec2:DescribeVolumes` for EBS volume inventory.
 - EC2 `ec2:DescribeSnapshots` for account-owned EBS snapshot inventory.
 - EC2 `ec2:DescribeNetworkInterfaces` for ENI inventory.
-- EC2 `ec2:DescribeInstances` for instance resource inspection.
+- EC2 `ec2:DescribeInstances` for instance resource inspection.\n- EC2 `ec2:DescribeInstanceStatus` for EC2 health diagnostics.
 - S3 `s3:ListAllMyBuckets` and bucket configuration read permissions for the S3 browser.
 - S3 `s3:ListBucket` for object inventory (bucket-scoped).
-- S3 `s3:GetObject` for object metadata inspection (object-scoped).
+- S3 `s3:GetObject` for object metadata inspection (object-scoped).\n- S3 `s3:GetBucketPublicAccessBlock`, `s3:GetBucketPolicyStatus`, `s3:GetEncryptionConfiguration`, `s3:GetBucketVersioning` and `s3:GetBucketLogging` for bucket security analysis.
 - RDS `rds:DescribeDBInstances` for the RDS instance browser.
 - CloudWatch `cloudwatch:DescribeAlarms` for metric alarm inventory.
 - CloudWatch Logs `logs:DescribeLogGroups` for log group inventory.
-- CloudWatch Logs `logs:FilterLogEvents` for log event search.
+- CloudWatch Logs `logs:FilterLogEvents` for log event search.\n- CloudWatch Logs `logs:StartQuery` and `logs:GetQueryResults` for Logs Insights queries.
 
 ## Build from source
 
@@ -87,14 +87,14 @@ tin-aws ec2 security-groups --region ap-south-1
 tin-aws ec2 volumes --region ap-south-1
 tin-aws ec2 snapshots --region ap-south-1
 tin-aws ec2 network-interfaces --region ap-south-1
-tin-aws ec2 inspect i-0123456789abcdef0 --region ap-south-1
+tin-aws ec2 inspect i-0123456789abcdef0 --region ap-south-1\ntin-aws ec2 health i-0123456789abcdef0 --region ap-south-1
 tin-aws s3 buckets --region ap-south-1
 tin-aws s3 objects my-bucket --prefix application/ --region ap-south-1
-tin-aws s3 inspect my-bucket application/config.json --region ap-south-1
+tin-aws s3 inspect my-bucket application/config.json --region ap-south-1\ntin-aws s3 security my-bucket --region ap-south-1
 tin-aws rds instances --region ap-south-1
 tin-aws cloudwatch alarms --region ap-south-1
 tin-aws cloudwatch log-groups --prefix /aws/lambda/ --region ap-south-1
-tin-aws cloudwatch events /aws/lambda/api --filter-pattern 'ERROR' --start-time 2026-12-30T10:00:00Z --end-time 2026-12-30T11:00:00Z --limit 500 --region ap-south-1
+tin-aws cloudwatch events /aws/lambda/api --filter-pattern 'ERROR' --start-time 2026-12-30T10:00:00Z --end-time 2026-12-30T11:00:00Z --limit 500 --region ap-south-1\ntin-aws cloudwatch insights start /aws/lambda/api --query 'fields @timestamp, @message | filter @message like /ERROR/' --start-time 2026-12-30T10:00:00Z --end-time 2026-12-30T11:00:00Z --region ap-south-1\ntin-aws cloudwatch insights results QUERY_ID --region ap-south-1
 ```
 
 In the interactive EC2 browser, use ↑/↓ to select an instance, Enter for details, and `a` to open state-appropriate actions. Select an action and confirm with `y`; Terminate requires an additional `t` confirmation. Use `r` to refresh and `q` to quit. Running instances support Stop, Reboot and Terminate; stopped instances support Start and Terminate. Transitional and terminated states expose no actions. JSON output is non-interactive.
@@ -103,7 +103,7 @@ In the interactive RDS browser, use ↑/↓ to select a DB instance, Enter for d
 
 In the interactive CloudWatch alarm browser, use ↑/↓ to select a metric alarm, Enter for details, Esc to return, and `q` to quit. The browser currently lists metric alarms (not composite alarms); JSON output is non-interactive.
 
-The EC2 snapshot and network interface commands, S3 object listing, and CloudWatch Logs group listing support table and JSON output. S3 object listing accepts `--prefix`; CloudWatch log group listing accepts `--prefix`. These inventory and inspection commands are read-only. EC2 instance inspection combines instance details with attached EBS and network resources. S3 object inspection uses HeadObject and does not download object contents. CloudWatch event search supports an optional filter pattern, stream prefix, RFC3339 time bounds and result limit.
+The EC2 snapshot and network interface commands, S3 object listing, and CloudWatch Logs group listing support table and JSON output. S3 object listing accepts `--prefix`; CloudWatch log group listing accepts `--prefix`. These inventory and inspection commands are read-only. EC2 instance inspection combines instance details with attached EBS and network resources. S3 object inspection uses HeadObject and does not download object contents. CloudWatch event search supports an optional filter pattern, stream prefix, RFC3339 time bounds and result limit. S3 security analysis runs checks independently and reports controls that are unavailable due to missing permissions. Logs Insights queries are asynchronous: start a query, then retrieve results using its query ID.
 
 Global flags:
 - `--profile`: AWS named profile.
