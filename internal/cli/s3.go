@@ -33,7 +33,7 @@ func newS3Command(settings *config.Config) *cobra.Command {
 	cmd.AddCommand(&cobra.Command{
 		Use:   "buckets",
 		Short: "Browse S3 buckets and inspect their configuration",
-		Long:  "Browses buckets owned by the authenticated account. In an interactive terminal, use the arrow keys and Enter to inspect bucket configuration. Requires s3:ListAllMyBuckets.",
+		Long:  "Browses buckets owned by the authenticated account. In an interactive terminal, use the arrow keys and Enter to inspect bucket configuration, or press o to browse the selected bucket's objects. Requires s3:ListAllMyBuckets.",
 		Args:  cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			cfg, err := loadAWSConfig(cmd.Context(), *settings)
