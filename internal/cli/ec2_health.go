@@ -46,7 +46,7 @@ func inspectEC2InstanceHealth(ctx context.Context,client ec2InstanceHealthAPI,in
 	if err!=nil{return ec2InstanceHealthInfo{},fmt.Errorf("describe instance status: %w",err)}
 	if len(result.InstanceStatuses)==0{return ec2InstanceHealthInfo{InstanceID:instanceID,InstanceState:"not_found_or_not_visible",InstanceStatus:"unknown",SystemStatus:"unknown"},nil}
 	status:=result.InstanceStatuses[0]
-	info:=ec2InstanceHealthInfo{InstanceID:instanceID,InstanceState:string(status.InstanceState.Name),InstanceStatus:status.InstanceStatus.Status, SystemStatus:status.SystemStatus.Status,Events:[]ec2HealthEvent{}}
+	info:=ec2InstanceHealthInfo{InstanceID:instanceID,InstanceState:string(status.InstanceState.Name),InstanceStatus:string(status.InstanceStatus.Status), SystemStatus:string(status.SystemStatus.Status),Events:[]ec2HealthEvent{}}
 	for _,event:=range status.Events{info.Events=append(info.Events,ec2HealthEvent{Code:string(event.Code),Description:aws.ToString(event.Description),NotBefore:event.NotBefore,NotAfter:event.NotAfter})}
 	return info,nil
 }
