@@ -64,6 +64,7 @@ func newS3Command(settings *config.Config) *cobra.Command {
 		},
 	})
 	cmd.AddCommand(newS3ObjectsCommand(settings))
+	cmd.AddCommand(newS3InspectObjectCommand(settings))
 	return cmd
 }
 
