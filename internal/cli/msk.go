@@ -68,7 +68,7 @@ func listMSKClusters(ctx context.Context,client mskListAPI,prefix string)([]mskC
 		page,err:=client.ListClustersV2(ctx,input)
 		if err!=nil{return nil,fmt.Errorf("list clusters: %w",err)}
 		for _,cluster:=range page.ClusterInfoList{
-			info:=mskClusterInfo{Name:aws.ToString(cluster.ClusterName),ARN:aws.ToString(cluster.ClusterArn),State:aws.ToString(cluster.State),Type:string(cluster.ClusterType)}
+			info:=mskClusterInfo{Name:aws.ToString(cluster.ClusterName),ARN:aws.ToString(cluster.ClusterArn),State:string(cluster.State),Type:string(cluster.ClusterType)}
 			if cluster.Provisioned!=nil{
 				if cluster.Provisioned.CurrentBrokerSoftwareInfo!=nil{info.KafkaVersion=aws.ToString(cluster.Provisioned.CurrentBrokerSoftwareInfo.KafkaVersion)}
 				info.BrokerCount=aws.ToInt32(cluster.Provisioned.NumberOfBrokerNodes)
@@ -89,7 +89,7 @@ func describeMSKCluster(ctx context.Context,client mskDescribeAPI,arn string)(ms
 	if err!=nil{return mskClusterInfo{},fmt.Errorf("describe cluster: %w",err)}
 	if result==nil||result.ClusterInfo==nil{return mskClusterInfo{},fmt.Errorf("MSK cluster %q was not returned",arn)}
 	cluster:=result.ClusterInfo
-	info:=mskClusterInfo{Name:aws.ToString(cluster.ClusterName),ARN:aws.ToString(cluster.ClusterArn),State:aws.ToString(cluster.State),Type:string(cluster.ClusterType)}
+	info:=mskClusterInfo{Name:aws.ToString(cluster.ClusterName),ARN:aws.ToString(cluster.ClusterArn),State:string(cluster.State),Type:string(cluster.ClusterType)}
 	if cluster.Provisioned==nil{return info,nil}
 	p:=cluster.Provisioned
 	info.BrokerCount=aws.ToInt32(p.NumberOfBrokerNodes)
