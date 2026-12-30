@@ -45,7 +45,6 @@ func newCloudWatchLogEventsCommand(settings *config.Config)*cobra.Command{
 	cmd.Flags().StringVar(&startText,"start-time","","Start time in RFC3339 format")
 	cmd.Flags().StringVar(&endText,"end-time","","End time in RFC3339 format")
 	cmd.Flags().Int32Var(&limit,"limit",1000,"Maximum number of matching events to return (1-10000)")
-	_ = cmd.MarkFlagRequired("limit")
 	return cmd
 }
 
