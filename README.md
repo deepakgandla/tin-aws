@@ -8,7 +8,7 @@ The project is being built incrementally to cover AWS services broadly. It is no
 
 ## Status
 
-Early development — v0.18.0, adding interactive S3 object navigation and bounded in-terminal previews.
+Early development — v0.19.0, integrating interactive object navigation into the S3 bucket browser.
 
 Implemented:
 - `tin-aws version`
@@ -22,7 +22,7 @@ Implemented:
 - `tin-aws ec2 network-interfaces` — read-only ENI inventory with IP, attachment, subnet and security group details
 - `tin-aws ec2 inspect INSTANCE_ID` — inspect an instance and its attached EBS volumes, ENIs and security groups
 - `tin-aws ec2 health INSTANCE_ID` — inspect EC2 instance and system status checks plus scheduled events
-- `tin-aws s3 buckets` — interactive S3 bucket browser with versioning, encryption, public access block and lifecycle details
+- `tin-aws s3 buckets` — interactive S3 bucket browser; press Enter for the existing versioning, encryption, public access block and lifecycle details, or `o` to browse that bucket's objects and preview supported text files
 - `tin-aws s3 objects BUCKET --prefix PREFIX` — interactive folder-like prefix navigation and object metadata/content preview (up to 64 KiB, streamed in memory without saving the object); table/JSON inventory remains available for non-interactive use
 - `tin-aws s3 inspect BUCKET KEY` — inspect object headers, encryption, version and user metadata without downloading contents
 - `tin-aws s3 security BUCKET` — analyze public access block, bucket policy status, default encryption, versioning and server access logging
@@ -127,7 +127,7 @@ tin-aws msk consumer-groups lag arn:aws:kafka:ap-south-1:123456789012:cluster/ex
 
 In the interactive EC2 browser, use ↑/↓ to select an instance, Enter for details, and `a` to open state-appropriate actions. Select an action and confirm with `y`; Terminate requires an additional `t` confirmation. Use `r` to refresh and `q` to quit. Running instances support Stop, Reboot and Terminate; stopped instances support Start and Terminate. Transitional and terminated states expose no actions. JSON output is non-interactive.
 
-In the interactive S3 object browser, use ↑/↓ (or `j`/`k`) to navigate. Enter opens a prefix like a folder or inspects an object; Backspace/← moves to the parent prefix. Text-like objects show a bounded preview of at most 64 KiB fetched with an HTTP byte range and held in memory only; the complete object is never downloaded or written to disk. Binary and unknown content types show metadata without a content preview. Esc returns and `q` quits. Use `--output json` for non-interactive inventory.\n\nIn the interactive RDS browser, use ↑/↓ to select a DB instance, Enter for details, Esc to return, and `q` to quit. JSON output is non-interactive.
+In the interactive S3 bucket browser, use ↑/↓ (or `j`/`k`) to select a bucket, Enter to view its existing configuration details, or `o` to browse its objects. In the object browser, use ↑/↓ (or `j`/`k`) to navigate. Enter opens a prefix like a folder or inspects an object; Backspace/← moves to the parent prefix. Text-like objects show a bounded preview of at most 64 KiB fetched with an HTTP byte range and held in memory only; the complete object is never downloaded or written to disk. Binary and unknown content types show metadata without a content preview. Esc returns from object preview; Backspace/← at the bucket root returns to the bucket list. `q` quits. Use `--output json` for non-interactive inventory.\n\nIn the interactive RDS browser, use ↑/↓ to select a DB instance, Enter for details, Esc to return, and `q` to quit. JSON output is non-interactive.
 
 In the interactive CloudWatch alarm browser, use ↑/↓ to select a metric alarm, Enter for details, Esc to return, and `q` to quit. The browser currently lists metric alarms (not composite alarms); JSON output is non-interactive.
 
