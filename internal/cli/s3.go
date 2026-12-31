@@ -68,6 +68,7 @@ func newS3Command(settings *config.Config) *cobra.Command {
 	cmd.AddCommand(newS3SecurityCommand(settings))
 	cmd.AddCommand(newS3VersionsCommand(settings))
 	cmd.AddCommand(newS3TagsCommand(settings))
+	cmd.AddCommand(newS3DiffCommand(settings))
 	return cmd
 }
 
