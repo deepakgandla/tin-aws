@@ -1,7 +1,6 @@
 package cli
 
 import (
-	"bufio"
 	"context"
 	"fmt"
 	"io"
@@ -73,9 +72,9 @@ func readS3Version(ctx context.Context, client s3VersionDiffAPI, bucket, key, ve
 }
 
 func compareS3Versions(ctx context.Context, client s3VersionDiffAPI, bucket, key, left, right string) (s3VersionDiff, error) {
-	a, aSize, err := readS3Version(ctx, client, bucket, key, left)
+	a, _, err := readS3Version(ctx, client, bucket, key, left)
 	if err != nil { return s3VersionDiff{}, err }
-	b, bSize, err := readS3Version(ctx, client, bucket, key, right)
+	b, _, err := readS3Version(ctx, client, bucket, key, right)
 	if err != nil { return s3VersionDiff{}, err }
 	if int64(len(a)) > s3DiffMaxBytes || int64(len(b)) > s3DiffMaxBytes { return s3VersionDiff{}, fmt.Errorf("object version exceeds the 256 KiB comparison limit") }
 	if !utf8.Valid(a) || !utf8.Valid(b) || strings.IndexByte(string(a), 0) >= 0 || strings.IndexByte(string(b), 0) >= 0 {
@@ -83,7 +82,7 @@ func compareS3Versions(ctx context.Context, client s3VersionDiffAPI, bucket, key
 	}
 	if (aSize > s3DiffMaxBytes || bSize > s3DiffMaxBytes) && (len(a) == 0 || len(b) == 0) { return s3VersionDiff{}, fmt.Errorf("unable to retrieve a text range for comparison") }
 	changes := diffTextLines(strings.Split(strings.TrimSuffix(string(a), "\n"), "\n"), strings.Split(strings.TrimSuffix(string(b), "\n"), "\n"))
-	return s3VersionDiff{Bucket:bucket, Key:key, LeftVersion:left, RightVersion:right, LeftBytes:int64(len(a)), RightBytes:int64(len(b)), Changes:changes, Truncated:aSize>s3DiffMaxBytes || bSize>s3DiffMaxBytes}, nil
+	return s3VersionDiff{Bucket:bucket, Key:key, LeftVersion:left, RightVersion:right, LeftBytes:int64(len(a)), RightBytes:int64(len(b)), Changes:changes, Truncated:int64(len(a))==s3DiffMaxBytes || int64(len(b))==s3DiffMaxBytes}, nil
 }
 
 // diffTextLines uses an LCS table to produce stable line-level additions and removals.
@@ -110,4 +109,3 @@ func renderS3VersionDiff(w io.Writer, result s3VersionDiff) error {
 	return nil
 }
 
-var _ = bufio.NewReader
