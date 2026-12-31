@@ -101,8 +101,6 @@ func renderEC2Topology(cmd *cobra.Command, format string, v ec2Topology) error {
 	i := v.Instance
 	var lines []string
 	lines = append(lines,
-		fmt.Sprintf("VPC  %s", displayTopologyValue(i.VPCID)),
-		"│",
 		fmt.Sprintf("└── SUBNET  %s  [%s]", displayTopologyValue(firstTopologySubnetID(v.Network)), displayTopologyValue(firstTopologySubnetCIDR(v.Network))),
 	)
 	for index, n := range v.Network {
@@ -143,7 +141,7 @@ func renderEC2Topology(cmd *cobra.Command, format string, v ec2Topology) error {
 	lines = append(lines,topologyPanel("ATTACHED EBS VOLUMES",volumeLines,60)...)
 	lines = append(lines,"", "Legend: route tables and NACLs are subnet controls; security groups attach to ENIs.")
 	lines = append(lines,"Note: arrows show resource relationships, not guaranteed packet reachability.")
-	return writeTopologyBox(cmd.OutOrStdout(),"EC2 NETWORK TOPOLOGY",lines)
+	return writeTopologyBox(cmd.OutOrStdout(),"VPC  "+displayTopologyValue(i.VPCID),lines)
 }
 
 func firstTopologySubnetID(network []ec2TopologyInterface) string { if len(network)==0{return "-"};return network[0].SubnetID }
