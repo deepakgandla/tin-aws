@@ -16,6 +16,7 @@ import (
 )
 
 const s3DiffMaxBytes int64 = 256 * 1024
+const s3DiffMaxLines = 4000
 
 type s3VersionDiffAPI interface {
 	GetObject(context.Context, *s3.GetObjectInput, ...func(*s3.Options)) (*s3.GetObjectOutput, error)
@@ -81,7 +82,10 @@ func compareS3Versions(ctx context.Context, client s3VersionDiffAPI, bucket, key
 		return s3VersionDiff{}, fmt.Errorf("binary or non-UTF-8 objects cannot be compared; use the object inspector for metadata")
 	}
 	if (aSize > s3DiffMaxBytes || bSize > s3DiffMaxBytes) && (len(a) == 0 || len(b) == 0) { return s3VersionDiff{}, fmt.Errorf("unable to retrieve a text range for comparison") }
-	changes := diffTextLines(strings.Split(strings.TrimSuffix(string(a), "\n"), "\n"), strings.Split(strings.TrimSuffix(string(b), "\n"), "\n"))
+	oldLines := strings.Split(strings.TrimSuffix(string(a), "\n"), "\n")
+	newLines := strings.Split(strings.TrimSuffix(string(b), "\n"), "\n")
+	if len(oldLines) > s3DiffMaxLines || len(newLines) > s3DiffMaxLines { return s3VersionDiff{}, fmt.Errorf("object has more than 4,000 lines in the compared range; narrow the comparison to a smaller text object") }
+	changes := diffTextLines(oldLines, newLines)
 	return s3VersionDiff{Bucket:bucket, Key:key, LeftVersion:left, RightVersion:right, LeftBytes:int64(len(a)), RightBytes:int64(len(b)), Changes:changes, Truncated:int64(len(a))==s3DiffMaxBytes || int64(len(b))==s3DiffMaxBytes}, nil
 }
 
