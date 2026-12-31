@@ -8,7 +8,7 @@ The project is being built incrementally to cover AWS services broadly. It is no
 
 ## Status
 
-Early development — v0.22.0, adding EC2 network topology and path inspection.
+Early development — v0.23.0, adding an interactive EC2 topology explorer.
 
 Implemented:
 - `tin-aws version`
@@ -21,7 +21,7 @@ Implemented:
 - `tin-aws ec2 snapshots` — read-only inventory of EBS snapshots owned by the account
 - `tin-aws ec2 network-interfaces` — read-only ENI inventory with IP, attachment, subnet and security group details
 - `tin-aws ec2 inspect INSTANCE_ID` — inspect an instance and its attached EBS volumes, ENIs and security groups
-- `tin-aws ec2 topology INSTANCE_ID` — trace ENIs through subnets, route tables, network ACLs and security groups; inventory attached EBS volumes and flag basic public-ingress concerns (heuristic, not a full reachability verdict)
+- `tin-aws ec2 topology INSTANCE_ID` — interactive EC2 topology explorer with Overview, Network, Security and Storage views, resource details, search, refresh and configuration findings; use `--plain` for the static report or `--output json` for automation
 - `tin-aws ec2 health INSTANCE_ID` — inspect EC2 instance and system status checks plus scheduled events\n- `tin-aws ec2 console-output INSTANCE_ID` — retrieve the latest EC2 system console output for boot troubleshooting
 - `tin-aws s3 buckets` — interactive S3 bucket browser; press Enter for the existing versioning, encryption, public access block and lifecycle details, or `o` to browse that bucket's objects and preview supported text files
 - `tin-aws s3 objects BUCKET --prefix PREFIX` — interactive folder-like prefix navigation and object metadata/content preview (up to 64 KiB, streamed in memory without saving the object); table/JSON inventory remains available for non-interactive use
@@ -106,7 +106,7 @@ tin-aws ec2 volumes --region ap-south-1
 tin-aws ec2 snapshots --region ap-south-1
 tin-aws ec2 network-interfaces --region ap-south-1
 tin-aws ec2 inspect i-0123456789abcdef0 --region ap-south-1
-tin-aws ec2 topology i-0123456789abcdef0 --region ap-south-1
+tin-aws ec2 topology i-0123456789abcdef0 --region ap-south-1\ntin-aws ec2 topology i-0123456789abcdef0 --plain --region ap-south-1
 tin-aws ec2 topology i-0123456789abcdef0 --output json --region ap-south-1
 tin-aws ec2 health i-0123456789abcdef0 --region ap-south-1\ntin-aws ec2 console-output i-0123456789abcdef0 --latest --region ap-south-1
 tin-aws s3 buckets --region ap-south-1
@@ -137,7 +137,7 @@ In the interactive CloudWatch alarm browser, use ↑/↓ to select a metric alar
 
 MSK Kafka data-plane commands use the cluster bootstrap endpoint selected from the cluster ARN. IAM authentication is the default and uses the AWS SDK credential chain; SCRAM-SHA-256 and SCRAM-SHA-512 are also supported. For SCRAM, set `TIN_AWS_KAFKA_PASSWORD` in the environment and pass `--username`; never put passwords in command-line arguments. All Kafka metadata and consumer-group commands are read-only and use TLS.
 
-The EC2 snapshot and network interface commands, S3 object listing, and CloudWatch Logs group listing support table and JSON output. S3 object listing accepts `--prefix`; CloudWatch log group listing accepts `--prefix`. These inventory and inspection commands are read-only. EC2 instance inspection combines instance details with attached EBS and network resources. EC2 console output is retrieved from the system console buffer and is useful for boot troubleshooting; availability and refresh timing are controlled by EC2. S3 version history includes delete markers and is filtered to the exact requested key. S3 object tags are read without retrieving object content. S3 version diff compares two explicitly selected historical versions using ranged reads, with a 256 KiB per-version and 4,000-lines-per-version safety limit; binary objects are rejected and object data is never written to disk. S3 object inspection uses HeadObject; the interactive object browser streams at most the first 64 KiB of supported text objects for preview and never saves the object locally. Binary or unknown content types are not previewed. CloudWatch event search supports an optional filter pattern, stream prefix, RFC3339 time bounds and result limit. S3 security analysis runs checks independently and reports controls that are unavailable due to missing permissions. Logs Insights queries are asynchronous: start a query, then retrieve results using its query ID.
+The interactive EC2 topology explorer supports Overview, Network, Security and Storage views. Use arrow keys or Tab to switch views, ↑/↓ (or j/k) to select resources, Enter for details, `/` to filter, `t` to jump to network topology, `r` to refresh AWS data, and `q` to quit. `--plain` prints the static topology report; `--output json` remains non-interactive. The EC2 snapshot and network interface commands, S3 object listing, and CloudWatch Logs group listing support table and JSON output. S3 object listing accepts `--prefix`; CloudWatch log group listing accepts `--prefix`. These inventory and inspection commands are read-only. EC2 instance inspection combines instance details with attached EBS and network resources. EC2 console output is retrieved from the system console buffer and is useful for boot troubleshooting; availability and refresh timing are controlled by EC2. S3 version history includes delete markers and is filtered to the exact requested key. S3 object tags are read without retrieving object content. S3 version diff compares two explicitly selected historical versions using ranged reads, with a 256 KiB per-version and 4,000-lines-per-version safety limit; binary objects are rejected and object data is never written to disk. S3 object inspection uses HeadObject; the interactive object browser streams at most the first 64 KiB of supported text objects for preview and never saves the object locally. Binary or unknown content types are not previewed. CloudWatch event search supports an optional filter pattern, stream prefix, RFC3339 time bounds and result limit. S3 security analysis runs checks independently and reports controls that are unavailable due to missing permissions. Logs Insights queries are asynchronous: start a query, then retrieve results using its query ID.
 
 Global flags:
 - `--profile`: AWS named profile.
