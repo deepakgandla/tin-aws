@@ -2,6 +2,7 @@ package cli
 
 import (
 	"testing"
+	"context"
 
 	tea "github.com/charmbracelet/bubbletea"
 )
@@ -21,7 +22,7 @@ func sampleTopologyForTUI() ec2Topology {
 }
 
 func TestEC2TopologyVisibleNodesBySection(t *testing.T) {
-	model:=newEC2TopologyModel(t.Context(),nil,"i-1",sampleTopologyForTUI())
+	model:=newEC2TopologyModel(context.Background(),nil,"i-1",sampleTopologyForTUI())
 	cases:=[]struct{section topologySection; wantKind string}{
 		{topologyOverview,"EC2"},
 		{topologyNetwork,"ROUTE TABLE"},
