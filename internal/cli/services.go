@@ -9,8 +9,8 @@ import (
 type serviceStatus struct { Service string `json:"service"`; Status string `json:"status"` }
 
 var plannedServices = []serviceStatus{
-	{Service:"EC2",Status:"partial: interactive instance operations, instance resource inspection and health diagnostics, security groups, EBS volumes, snapshots, network interfaces"},
-	{Service:"S3",Status:"partial: interactive bucket and nested object browser, bounded in-terminal text preview, object metadata inspection and security analysis"},
+	{Service:"EC2",Status:"partial: interactive instance operations, instance resource inspection, health diagnostics, console output, security groups, EBS volumes, snapshots, network interfaces"},
+	{Service:"S3",Status:"partial: interactive bucket and nested object browser, bounded in-terminal text preview, object metadata, version history, object tags and security analysis"},
 	{Service:"IAM",Status:"planned"},
 	{Service:"VPC",Status:"planned"},
 	{Service:"RDS",Status:"partial: interactive DB instance browser"},
