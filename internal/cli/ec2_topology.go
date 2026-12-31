@@ -3,6 +3,7 @@ package cli
 import (
 	"context"
 	"fmt"
+	"regexp"
 	"strings"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
@@ -189,10 +190,16 @@ func colorTopologyPanel(lines []string, color string) []string {
 	for i, line := range lines { out[i] = style.Render(line) }
 	return out
 }
-func padTopology(s string,width int) string {
-	r:=[]rune(s)
-	if lipgloss.Width(s)>width && !strings.Contains(s, "\\x1b[") { s=string(r[:width-1])+"…";r=[]rune(s) }
-	return s+strings.Repeat(" ",max(0,width-lipgloss.Width(s)))
+var topologyANSI = regexp.MustCompile("\x1b\\[[0-?]*[ -/]*[@-~]")
+
+func padTopology(s string, width int) string {
+	visible := topologyANSI.ReplaceAllString(s, "")
+	if lipgloss.Width(visible) > width {
+		visibleRunes := []rune(visible)
+		if width > 1 { visible = string(visibleRunes[:width-1]) + "…" } else { visible = string(visibleRunes[:width]) }
+		s = visible
+	}
+	return s + strings.Repeat(" ", max(0, width-lipgloss.Width(topologyANSI.ReplaceAllString(s, ""))))
 }
 func joinTopologyColumns(left,right []string) []string {
 	height:=len(left);if len(right)>height{height=len(right)}
@@ -234,9 +241,9 @@ func writeTopologyBox(w interface{ Write([]byte) (int, error) }, title string, l
 	if len(lines) == 0 {
 		lines = []string{"(none)"}
 	}
-	width := len([]rune(title))
+	width := lipgloss.Width(topologyANSI.ReplaceAllString(title, ""))
 	for _, line := range lines {
-		if n := len([]rune(line)); n > width {
+		if n := lipgloss.Width(topologyANSI.ReplaceAllString(line, "")); n > width {
 			width = n
 		}
 	}
@@ -265,12 +272,9 @@ func writeTopologyBox(w interface{ Write([]byte) (int, error) }, title string, l
 }
 
 func truncateTopologyLine(line string, width int) string {
-	runes := []rune(line)
-	if len(runes) <= width {
-		return line
-	}
-	if width <= 1 {
-		return string(runes[:width])
-	}
+	visible := topologyANSI.ReplaceAllString(line, "")
+	if lipgloss.Width(visible) <= width { return line }
+	runes := []rune(visible)
+	if width <= 1 { return string(runes[:width]) }
 	return string(runes[:width-1]) + "…"
 }
