@@ -96,75 +96,82 @@ func buildEC2Topology(ctx context.Context,c ec2TopologyAPI,id string)(ec2Topolog
 }
 func firstRouteTarget(r types.Route)string{for _,v:=range []string{aws.ToString(r.GatewayId),aws.ToString(r.NatGatewayId),aws.ToString(r.TransitGatewayId),aws.ToString(r.VpcPeeringConnectionId),aws.ToString(r.NetworkInterfaceId),aws.ToString(r.InstanceId),aws.ToString(r.EgressOnlyInternetGatewayId),aws.ToString(r.LocalGatewayId)}{if v!=""{return v}};return "unknown"}
 func renderEC2Topology(cmd *cobra.Command, format string, v ec2Topology) error {
-	if format == "json" {
-		return output.JSON(cmd.OutOrStdout(), v)
-	}
-	w := cmd.OutOrStdout()
+	if format == "json" { return output.JSON(cmd.OutOrStdout(), v) }
+
 	i := v.Instance
-	if err := writeTopologyBox(w, "VPC  "+displayTopologyValue(i.VPCID), []string{
-		fmt.Sprintf("EC2  %s  ·  %s  ·  %s", i.InstanceID, displayTopologyValue(i.Name), i.InstanceType),
-		fmt.Sprintf("State: %s", i.State),
-	}); err != nil { return err }
-
+	var lines []string
+	lines = append(lines,
+		fmt.Sprintf("VPC  %s", displayTopologyValue(i.VPCID)),
+		"│",
+		fmt.Sprintf("└── SUBNET  %s  [%s]", displayTopologyValue(firstTopologySubnetID(v.Network)), displayTopologyValue(firstTopologySubnetCIDR(v.Network))),
+	)
 	for index, n := range v.Network {
-		fmt.Fprintf(w, "\n  └─ SUBNET  %s  [%s]\n", displayTopologyValue(n.SubnetID), displayTopologyValue(n.SubnetCIDR))
-		// Route tables and network ACLs are subnet-associated controls, not
-		// sequential packet hops. Show them as sibling components.
-		controlLines := []string{
-			"ROUTE TABLE  " + displayTopologyValue(n.RouteTableID),
+		if index > 0 {
+			lines = append(lines, fmt.Sprintf("    └── SUBNET  %s  [%s]", displayTopologyValue(n.SubnetID), displayTopologyValue(n.SubnetCIDR)))
 		}
+		routeLines := []string{"ROUTE TABLE  " + displayTopologyValue(n.RouteTableID)}
 		for _, route := range n.Routes {
-			controlLines = append(controlLines, fmt.Sprintf("%s  →  %s  (%s)", route.Destination, route.Target, route.State))
+			routeLines = append(routeLines, route.Destination+" → "+route.Target)
 		}
-		if len(n.Routes) == 0 { controlLines = append(controlLines, "No routes returned") }
-		if err := writeTopologyBox(w, fmt.Sprintf("SUBNET ROUTING  %d", index+1), controlLines); err != nil { return err }
-
+		if len(n.Routes) == 1 { routeLines = append(routeLines, n.Routes[0].State) }
+		if len(n.Routes) == 0 { routeLines = append(routeLines, "(no routes)") }
 		aclLines := []string{"NETWORK ACL  " + displayTopologyValue(n.NetworkACLID)}
-		for _, rule := range n.ACLRules {
-			direction := "IN"
-			if rule.Egress { direction = "OUT" }
-			port := rule.PortRange
-			if port == "" { port = "all" }
-			aclLines = append(aclLines, fmt.Sprintf("#%d  %s  %s  %s  %s  %s", rule.Number, direction, rule.RuleAction, rule.Protocol, rule.CIDR, port))
-		}
-		if len(n.ACLRules) == 0 { aclLines = append(aclLines, "No ACL rules returned") }
-		if err := writeTopologyBox(w, "SUBNET NETWORK ACL", aclLines); err != nil { return err }
-
-		fmt.Fprintln(w, "          │")
-		fmt.Fprintln(w, "          ▼")
-		eniLines := []string{
-			"ENI  " + displayTopologyValue(n.ENIID),
-			"Private IP: " + displayTopologyValue(n.PrivateIP),
-			"Public IP:  " + displayTopologyValue(n.PublicIP),
-		}
-		if err := writeTopologyBox(w, "NETWORK INTERFACE", eniLines); err != nil { return err }
-
-		for groupIndex, group := range n.SecurityGroups {
-			lines := []string{"ID: " + group.ID, "INBOUND"}
-			for _, rule := range group.Inbound { lines = append(lines, "  "+formatTopologySGRule(rule)) }
-			if len(group.Inbound) == 0 { lines = append(lines, "  (none)") }
-			lines = append(lines, "OUTBOUND")
-			for _, rule := range group.Outbound { lines = append(lines, "  "+formatTopologySGRule(rule)) }
-			if len(group.Outbound) == 0 { lines = append(lines, "  (none)") }
-			if err := writeTopologyBox(w, fmt.Sprintf("SECURITY GROUP %d  %s", groupIndex+1, group.Name), lines); err != nil { return err }
+		inCount, outCount := 0, 0
+		for _, rule := range n.ACLRules { if rule.Egress { outCount++ } else { inCount++ } }
+		aclLines = append(aclLines, fmt.Sprintf("Inbound: %d rules", inCount), fmt.Sprintf("Outbound: %d rules", outCount))
+		controls := joinTopologyColumns(topologyPanel("ROUTING", routeLines, 32), topologyPanel("NETWORK ACL", aclLines, 32))
+		lines = append(lines, "    ┌─ SUBNET CONTROLS ─────────────────────────────────────────┐")
+		for _, row := range controls { lines = append(lines, "    │ "+row+" │") }
+		lines = append(lines, "    └───────────────────────────────────────────────────────────┘", "                 │", "                 ▼")
+		eniLines := []string{"ENI  "+displayTopologyValue(n.ENIID), "Private: "+displayTopologyValue(n.PrivateIP), "Public:  "+displayTopologyValue(n.PublicIP)}
+		lines = append(lines, topologyPanel("NETWORK INTERFACE", eniLines, 60)...)
+		for _, group := range n.SecurityGroups {
+			sgLines := []string{"ID: "+group.ID, fmt.Sprintf("Inbound: %d rules",len(group.Inbound)), fmt.Sprintf("Outbound: %d rules",len(group.Outbound))}
+			lines = append(lines, topologyPanel("SECURITY GROUP  "+group.Name,sgLines,60)...)
 		}
 	}
-	fmt.Fprintln(w, "          │")
-	fmt.Fprintln(w, "          ▼")
-	if err := writeTopologyBox(w, "EC2 INSTANCE", []string{
-		i.InstanceID + "  " + displayTopologyValue(i.Name),
-		fmt.Sprintf("State: %s  ·  Type: %s", i.State, i.InstanceType),
-	}); err != nil { return err }
-
+	lines = append(lines, "                 │", "                 ▼")
+	lines = append(lines, topologyPanel("EC2 INSTANCE", []string{
+		i.InstanceID+"  ·  "+displayTopologyValue(i.Name),
+		fmt.Sprintf("State: %s  ·  Type: %s",i.State,i.InstanceType),
+	},60)...)
 	volumeLines := []string{}
 	for _, volume := range v.Volumes {
-		volumeLines = append(volumeLines, fmt.Sprintf("%s  ·  %s  ·  %d GiB  ·  %s  ·  encrypted=%t  ·  %s", volume.VolumeID, volume.Device, volume.SizeGiB, volume.Type, volume.Encrypted, volume.State))
+		volumeLines = append(volumeLines,fmt.Sprintf("%s  ·  %s  ·  %d GiB  ·  %s  ·  encrypted=%t",volume.VolumeID,volume.Device,volume.SizeGiB,volume.Type,volume.Encrypted))
 	}
-	if len(volumeLines) == 0 { volumeLines = []string{"No attached EBS volumes"} }
-	if err := writeTopologyBox(w, "ATTACHED EBS VOLUMES", volumeLines); err != nil { return err }
-	if err := writeTopologyBox(w, "FINDINGS", v.Findings); err != nil { return err }
-	_, err := fmt.Fprintln(w, "\nLegend: subnet routing and network ACL are subnet-level controls; security groups attach to ENIs.")
-	return err
+	if len(volumeLines)==0 { volumeLines=[]string{"No attached EBS volumes"} }
+	lines = append(lines,topologyPanel("ATTACHED EBS VOLUMES",volumeLines,60)...)
+	lines = append(lines,"", "Legend: route tables and NACLs are subnet controls; security groups attach to ENIs.")
+	lines = append(lines,"Note: arrows show resource relationships, not guaranteed packet reachability.")
+	return writeTopologyBox(cmd.OutOrStdout(),"EC2 NETWORK TOPOLOGY",lines)
+}
+
+func firstTopologySubnetID(network []ec2TopologyInterface) string { if len(network)==0{return "-"};return network[0].SubnetID }
+func firstTopologySubnetCIDR(network []ec2TopologyInterface) string { if len(network)==0{return "-"};return network[0].SubnetCIDR }
+
+func topologyPanel(title string, lines []string, width int) []string {
+	inner:=width-2
+	if inner<12 { inner=12 }
+	out:=[]string{"┌"+strings.Repeat("─",inner)+"┐","│ "+padTopology(title,inner-2)+" │","├"+strings.Repeat("─",inner)+"┤"}
+	if len(lines)==0 { lines=[]string{"(none)"} }
+	for _,line:=range lines { out=append(out,"│ "+padTopology(line,inner-2)+" │") }
+	return append(out,"└"+strings.Repeat("─",inner)+"┘")
+}
+func padTopology(s string,width int) string {
+	r:=[]rune(s)
+	if len(r)>width { s=string(r[:width-1])+"…";r=[]rune(s) }
+	return s+strings.Repeat(" ",width-len(r))
+}
+func joinTopologyColumns(left,right []string) []string {
+	height:=len(left);if len(right)>height{height=len(right)}
+	out:=make([]string,0,height)
+	for index:=0;index<height;index++ {
+		l,r:="",""
+		if index<len(left){l=left[index]}
+		if index<len(right){r=right[index]}
+		out=append(out,padTopology(l,32)+"  "+r)
+	}
+	return out
 }
 
 func displayTopologyValue(value string) string {
