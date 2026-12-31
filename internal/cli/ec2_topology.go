@@ -150,12 +150,10 @@ func firstTopologySubnetCIDR(network []ec2TopologyInterface) string { if len(net
 func topologyPanel(title string, lines []string, width int) []string {
 	inner:=width-2
 	if inner<12 { inner=12 }
-	borderStyle := lipgloss.NewStyle().Foreground(lipgloss.Color("39"))
-	titleStyle := lipgloss.NewStyle().Foreground(lipgloss.Color("81")).Bold(true)
-	out:=[]string{borderStyle.Render("┌"+strings.Repeat("─",inner)+"┐"), borderStyle.Render("│")+" "+titleStyle.Render(padTopology(title,inner-2))+" "+borderStyle.Render("│"), borderStyle.Render("├"+strings.Repeat("─",inner)+"┤")}
+	out:=[]string{"┌"+strings.Repeat("─",inner)+"┐","│ "+padTopology(title,inner-2)+" │","├"+strings.Repeat("─",inner)+"┤"}
 	if len(lines)==0 { lines=[]string{"(none)"} }
-	for _,line:=range lines { out=append(out,borderStyle.Render("│")+" "+padTopology(line,inner-2)+" "+borderStyle.Render("│")) }
-	return append(out,borderStyle.Render("└"+strings.Repeat("─",inner)+"┘"))
+	for _,line:=range lines { out=append(out,"│ "+padTopology(line,inner-2)+" │") }
+	return append(out,"└"+strings.Repeat("─",inner)+"┘")
 }
 func padTopology(s string,width int) string {
 	r:=[]rune(s)
