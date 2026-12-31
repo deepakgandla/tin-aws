@@ -50,6 +50,7 @@ type ec2InstanceInfo struct {
 func newEC2Command(settings *config.Config) *cobra.Command {
 	cmd := &cobra.Command{Use: "ec2", Short: "Inspect and operate Amazon EC2 resources"}
 	cmd.AddCommand(newEC2InspectCommand(settings))
+	cmd.AddCommand(newEC2TopologyCommand(settings))
 	cmd.AddCommand(newEC2HealthCommand(settings))
 	cmd.AddCommand(newEC2ConsoleOutputCommand(settings))
 	cmd.AddCommand(&cobra.Command{
