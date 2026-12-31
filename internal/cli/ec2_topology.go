@@ -87,11 +87,170 @@ func buildEC2Topology(ctx context.Context,c ec2TopologyAPI,id string)(ec2Topolog
 	return result,nil
 }
 func firstRouteTarget(r types.Route)string{for _,v:=range []string{aws.ToString(r.GatewayId),aws.ToString(r.NatGatewayId),aws.ToString(r.TransitGatewayId),aws.ToString(r.VpcPeeringConnectionId),aws.ToString(r.NetworkInterfaceId),aws.ToString(r.InstanceId),aws.ToString(r.EgressOnlyInternetGatewayId),aws.ToString(r.LocalGatewayId)}{if v!=""{return v}};return "unknown"}
-func renderEC2Topology(cmd *cobra.Command,format string,v ec2Topology)error{
-	if format=="json"{return output.JSON(cmd.OutOrStdout(),v)}
-	i:=v.Instance
-	if err:=output.Table(cmd.OutOrStdout(),[]string{"INSTANCE","VALUE"},[][]string{{"ID",i.InstanceID},{"Name",i.Name},{"State",i.State},{"VPC",i.VPCID},{"Subnet",i.SubnetID},{"Private IP",i.PrivateIP},{"Public IP",i.PublicIP}});err!=nil{return err}
-	for _,n:=range v.Network{if _,err:=fmt.Fprintf(cmd.OutOrStdout(),"\nNetwork path: %s (%s)\n",n.ENIID,n.SubnetID);err!=nil{return err};if err:=output.Table(cmd.OutOrStdout(),[]string{"DESTINATION","TARGET","STATE"},func()[][]string{rows:=[][]string{};for _,r:=range n.Routes{rows=append(rows,[]string{r.Destination,r.Target,r.State})};return rows}());err!=nil{return err};if _,err:=fmt.Fprintf(cmd.OutOrStdout(),"Route table: %s | Network ACL: %s | Subnet CIDR: %s\n",n.RouteTableID,n.NetworkACLID,n.SubnetCIDR);err!=nil{return err};for _,g:=range n.SecurityGroups{if err:=output.Table(cmd.OutOrStdout(),[]string{"SECURITY GROUP","INBOUND RULES","OUTBOUND RULES"},[][]string{{g.ID+" ("+g.Name+")",fmt.Sprint(len(g.Inbound)),fmt.Sprint(len(g.Outbound))}});err!=nil{return err}}}
-	if _,err:=fmt.Fprintln(cmd.OutOrStdout(),"\nAttached EBS volumes");err!=nil{return err};vr:=[][]string{};for _,v:=range v.Volumes{vr=append(vr,[]string{v.VolumeID,v.Device,fmt.Sprint(v.SizeGiB),v.Type,fmt.Sprint(v.Encrypted),v.State})};if err:=output.Table(cmd.OutOrStdout(),[]string{"VOLUME","DEVICE","GiB","TYPE","ENCRYPTED","STATE"},vr);err!=nil{return err}
-	if _,err:=fmt.Fprintln(cmd.OutOrStdout(),"\nFindings (heuristic; not a reachability verdict)");err!=nil{return err};for _,f:=range v.Findings{if _,err:=fmt.Fprintln(cmd.OutOrStdout(),"- "+f);err!=nil{return err}};return nil
+func renderEC2Topology(cmd *cobra.Command, format string, v ec2Topology) error {
+	if format == "json" {
+		return output.JSON(cmd.OutOrStdout(), v)
+	}
+
+	w := cmd.OutOrStdout()
+	i := v.Instance
+	if err := writeTopologyBox(w, "EC2 INSTANCE", []string{
+		fmt.Sprintf("%s  %s", i.InstanceID, i.Name),
+		fmt.Sprintf("State: %s   Type: %s", i.State, i.InstanceType),
+		fmt.Sprintf("VPC: %s", i.VPCID),
+	}); err != nil {
+		return err
+	}
+
+	for index, n := range v.Network {
+		if _, err := fmt.Fprintf(w, "\\nNETWORK PATH %d\\n", index+1); err != nil {
+			return err
+		}
+		routeSummary := "No route table found"
+		if n.RouteTableID != "" {
+			routeSummary = "Route table " + n.RouteTableID
+		}
+		aclSummary := "No network ACL found"
+		if n.NetworkACLID != "" {
+			aclSummary = "Network ACL " + n.NetworkACLID
+		}
+		steps := []string{
+			"NETWORK DESTINATION / GATEWAY",
+			"        ↓",
+			routeSummary,
+			"        ↓",
+			fmt.Sprintf("SUBNET  %s  [%s]", n.SubnetID, n.SubnetCIDR),
+			"        ↓",
+			aclSummary,
+			"        ↓",
+			fmt.Sprintf("NETWORK INTERFACE  %s", n.ENIID),
+			fmt.Sprintf("Private IP: %s   Public IP: %s", displayTopologyValue(n.PrivateIP), displayTopologyValue(n.PublicIP)),
+			"        ↓",
+			fmt.Sprintf("EC2 INSTANCE  %s", i.InstanceID),
+		}
+		if err := writeTopologyBox(w, "NETWORK FLOW", steps); err != nil {
+			return err
+		}
+
+		if len(n.Routes) > 0 {
+			lines := []string{}
+			for _, r := range n.Routes {
+				lines = append(lines, fmt.Sprintf("%-20s → %-24s (%s)", r.Destination, r.Target, r.State))
+			}
+			if err := writeTopologyBox(w, "ROUTE TABLE "+n.RouteTableID, lines); err != nil {
+				return err
+			}
+		}
+		if len(n.ACLRules) > 0 {
+			lines := []string{}
+			for _, r := range n.ACLRules {
+				direction := "IN"
+				if r.Egress {
+					direction = "OUT"
+				}
+				port := r.PortRange
+				if port == "" {
+					port = "all"
+				}
+				lines = append(lines, fmt.Sprintf("#%-4d %-3s %-6s %-8s %-20s %s", r.Number, direction, r.Protocol, r.RuleAction, r.CIDR, port))
+			}
+			if err := writeTopologyBox(w, "NETWORK ACL "+n.NetworkACLID, lines); err != nil {
+				return err
+			}
+		}
+		if len(n.SecurityGroups) > 0 {
+			for _, g := range n.SecurityGroups {
+				lines := []string{fmt.Sprintf("ID: %s", g.ID), fmt.Sprintf("Inbound rules: %d", len(g.Inbound)), fmt.Sprintf("Outbound rules: %d", len(g.Outbound))}
+				for _, r := range g.Inbound {
+					lines = append(lines, "IN  "+formatTopologySGRule(r))
+				}
+				for _, r := range g.Outbound {
+					lines = append(lines, "OUT "+formatTopologySGRule(r))
+				}
+				if err := writeTopologyBox(w, "SECURITY GROUP "+g.Name, lines); err != nil {
+					return err
+				}
+			}
+		} else if err := writeTopologyBox(w, "SECURITY GROUPS", []string{"No security groups returned"}); err != nil {
+			return err
+		}
+	}
+
+	volumeLines := []string{}
+	for _, volume := range v.Volumes {
+		volumeLines = append(volumeLines, fmt.Sprintf("%s  %s  %d GiB  %s  encrypted=%t  %s", volume.VolumeID, volume.Device, volume.SizeGiB, volume.Type, volume.Encrypted, volume.State))
+	}
+	if len(volumeLines) == 0 {
+		volumeLines = append(volumeLines, "No attached EBS volumes")
+	}
+	if err := writeTopologyBox(w, "ATTACHED EBS VOLUMES", volumeLines); err != nil {
+		return err
+	}
+
+	if err := writeTopologyBox(w, "FINDINGS", v.Findings); err != nil {
+		return err
+	}
+	_, err := fmt.Fprintln(w, "Note: path arrows show the configured network components, not a guaranteed reachability verdict.")
+	return err
+}
+
+func displayTopologyValue(value string) string {
+	if value == "" {
+		return "-"
+	}
+	return value
+}
+
+func formatTopologySGRule(rule ec2SecurityGroupRule) string {
+	protocol := rule.Protocol
+	if protocol == "" || protocol == "-1" {
+		protocol = "all"
+	}
+	ports := "all"
+	if rule.FromPort != nil || rule.ToPort != nil {
+		ports = fmt.Sprintf("%d-%d", aws.ToInt32(rule.FromPort), aws.ToInt32(rule.ToPort))
+	}
+	sources := append([]string{}, rule.CIDRs...)
+	sources = append(sources, rule.IPv6CIDRs...)
+	sources = append(sources, rule.PrefixListIDs...)
+	sources = append(sources, rule.SecurityGroupIDs...)
+	if len(sources) == 0 {
+		sources = append(sources, "unspecified")
+	}
+	return fmt.Sprintf("%s ports=%s from/to=%s", protocol, ports, strings.Join(sources, ","))
+}
+
+func writeTopologyBox(w interface{ Write([]byte) (int, error) }, title string, lines []string) error {
+	if len(lines) == 0 {
+		lines = []string{"(none)"}
+	}
+	width := len(title)
+	for _, line := range lines {
+		if len(line) > width {
+			width = len(line)
+		}
+	}
+	if width > 110 {
+		width = 110
+	}
+	border := "┌" + strings.Repeat("─", width+2) + "┐"
+	if _, err := fmt.Fprintln(w, border); err != nil {
+		return err
+	}
+	if _, err := fmt.Fprintf(w, "│ %-*s │\\n", width, title); err != nil {
+		return err
+	}
+	if _, err := fmt.Fprintln(w, "├"+strings.Repeat("─", width+2)+"┤"); err != nil {
+		return err
+	}
+	for _, line := range lines {
+		if len(line) > width {
+			line = line[:width]
+		}
+		if _, err := fmt.Fprintf(w, "│ %-*s │\\n", width, line); err != nil {
+			return err
+		}
+	}
+	_, err := fmt.Fprintln(w, "└"+strings.Repeat("─", width+2)+"┘")
+	return err
 }
