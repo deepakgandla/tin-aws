@@ -8,7 +8,7 @@ The project is being built incrementally to cover AWS services broadly. It is no
 
 ## Status
 
-Early development — v0.21.0, adding bounded historical S3 object version comparison.
+Early development — v0.22.0, adding EC2 network topology and path inspection.
 
 Implemented:
 - `tin-aws version`
@@ -21,6 +21,7 @@ Implemented:
 - `tin-aws ec2 snapshots` — read-only inventory of EBS snapshots owned by the account
 - `tin-aws ec2 network-interfaces` — read-only ENI inventory with IP, attachment, subnet and security group details
 - `tin-aws ec2 inspect INSTANCE_ID` — inspect an instance and its attached EBS volumes, ENIs and security groups
+- `tin-aws ec2 topology INSTANCE_ID` — trace ENIs through subnets, route tables, network ACLs and security groups; inventory attached EBS volumes and flag basic public-ingress concerns (heuristic, not a full reachability verdict)
 - `tin-aws ec2 health INSTANCE_ID` — inspect EC2 instance and system status checks plus scheduled events\n- `tin-aws ec2 console-output INSTANCE_ID` — retrieve the latest EC2 system console output for boot troubleshooting
 - `tin-aws s3 buckets` — interactive S3 bucket browser; press Enter for the existing versioning, encryption, public access block and lifecycle details, or `o` to browse that bucket's objects and preview supported text files
 - `tin-aws s3 objects BUCKET --prefix PREFIX` — interactive folder-like prefix navigation and object metadata/content preview (up to 64 KiB, streamed in memory without saving the object); table/JSON inventory remains available for non-interactive use
@@ -63,7 +64,8 @@ Implemented:
 - EC2 `ec2:DescribeVolumes` for EBS volume inventory.
 - EC2 `ec2:DescribeSnapshots` for account-owned EBS snapshot inventory.
 - EC2 `ec2:DescribeNetworkInterfaces` for ENI inventory.
-- EC2 `ec2:DescribeInstances` for instance resource inspection.
+- EC2 `ec2:DescribeInstances` for instance resource inspection and topology.
+- EC2 `ec2:DescribeSubnets`, `ec2:DescribeRouteTables`, `ec2:DescribeNetworkAcls`, `ec2:DescribeSecurityGroups` and `ec2:DescribeVolumes` for EC2 topology inspection.
 - EC2 `ec2:DescribeInstanceStatus` for EC2 health diagnostics.\n- EC2 `ec2:GetConsoleOutput` for instance console output.
 - S3 `s3:ListAllMyBuckets` and bucket configuration read permissions for the S3 browser.
 - S3 `s3:ListBucket` for object inventory (bucket-scoped).
@@ -104,6 +106,8 @@ tin-aws ec2 volumes --region ap-south-1
 tin-aws ec2 snapshots --region ap-south-1
 tin-aws ec2 network-interfaces --region ap-south-1
 tin-aws ec2 inspect i-0123456789abcdef0 --region ap-south-1
+tin-aws ec2 topology i-0123456789abcdef0 --region ap-south-1
+tin-aws ec2 topology i-0123456789abcdef0 --output json --region ap-south-1
 tin-aws ec2 health i-0123456789abcdef0 --region ap-south-1\ntin-aws ec2 console-output i-0123456789abcdef0 --latest --region ap-south-1
 tin-aws s3 buckets --region ap-south-1
 tin-aws s3 objects my-bucket --prefix application/ --region ap-south-1\n# In a terminal: Enter opens folders and previews text objects; Backspace navigates to the parent prefix
