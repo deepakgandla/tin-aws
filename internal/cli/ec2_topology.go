@@ -148,12 +148,40 @@ func firstTopologySubnetID(network []ec2TopologyInterface) string { if len(netwo
 func firstTopologySubnetCIDR(network []ec2TopologyInterface) string { if len(network)==0{return "-"};return network[0].SubnetCIDR }
 
 func topologyPanel(title string, lines []string, width int) []string {
-	inner:=width-2
-	if inner<12 { inner=12 }
-	out:=[]string{"┌"+strings.Repeat("─",inner)+"┐","│ "+padTopology(title,inner-2)+" │","├"+strings.Repeat("─",inner)+"┤"}
-	if len(lines)==0 { lines=[]string{"(none)"} }
-	for _,line:=range lines { out=append(out,"│ "+padTopology(line,inner-2)+" │") }
-	return append(out,"└"+strings.Repeat("─",inner)+"┘")
+	inner := width - 2
+	if inner < 12 { inner = 12 }
+
+	// Give each resource type a distinct, consistent terminal color. Pad
+	// content before styling so ANSI escape sequences never affect alignment.
+	color := "39"
+	switch {
+	case strings.Contains(title, "ROUTING"):
+		color = "42"
+	case strings.Contains(title, "NETWORK ACL"):
+		color = "214"
+	case strings.Contains(title, "SUBNET CONTROLS"):
+		color = "99"
+	case strings.Contains(title, "NETWORK INTERFACE"):
+		color = "45"
+	case strings.Contains(title, "SECURITY GROUP"):
+		color = "165"
+	case strings.Contains(title, "EC2 INSTANCE"):
+		color = "82"
+	case strings.Contains(title, "EBS"):
+		color = "220"
+	}
+	borderStyle := lipgloss.NewStyle().Foreground(lipgloss.Color(color))
+	titleStyle := lipgloss.NewStyle().Foreground(lipgloss.Color(color)).Bold(true)
+	out := []string{
+		borderStyle.Render("┌" + strings.Repeat("─", inner) + "┐"),
+		borderStyle.Render("│") + " " + titleStyle.Render(padTopology(title, inner-2)) + " " + borderStyle.Render("│"),
+		borderStyle.Render("├" + strings.Repeat("─", inner) + "┤"),
+	}
+	if len(lines) == 0 { lines = []string{"(none)"} }
+	for _, line := range lines {
+		out = append(out, borderStyle.Render("│")+" "+padTopology(line, inner-2)+" "+borderStyle.Render("│"))
+	}
+	return append(out, borderStyle.Render("└"+strings.Repeat("─", inner)+"┘"))
 }
 func padTopology(s string,width int) string {
 	r:=[]rune(s)
