@@ -81,7 +81,6 @@ func compareS3Versions(ctx context.Context, client s3VersionDiffAPI, bucket, key
 	if !utf8.Valid(a) || !utf8.Valid(b) || strings.IndexByte(string(a), 0) >= 0 || strings.IndexByte(string(b), 0) >= 0 {
 		return s3VersionDiff{}, fmt.Errorf("binary or non-UTF-8 objects cannot be compared; use the object inspector for metadata")
 	}
-	if (aSize > s3DiffMaxBytes || bSize > s3DiffMaxBytes) && (len(a) == 0 || len(b) == 0) { return s3VersionDiff{}, fmt.Errorf("unable to retrieve a text range for comparison") }
 	oldLines := strings.Split(strings.TrimSuffix(string(a), "\n"), "\n")
 	newLines := strings.Split(strings.TrimSuffix(string(b), "\n"), "\n")
 	if len(oldLines) > s3DiffMaxLines || len(newLines) > s3DiffMaxLines { return s3VersionDiff{}, fmt.Errorf("object has more than 4,000 lines in the compared range; narrow the comparison to a smaller text object") }
