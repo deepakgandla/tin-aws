@@ -191,7 +191,7 @@ func colorTopologyPanel(lines []string, color string) []string {
 }
 func padTopology(s string,width int) string {
 	r:=[]rune(s)
-	if len(r)>width { s=string(r[:width-1])+"…";r=[]rune(s) }
+	if lipgloss.Width(s)>width && !strings.Contains(s, "\\x1b[") { s=string(r[:width-1])+"…";r=[]rune(s) }
 	return s+strings.Repeat(" ",max(0,width-lipgloss.Width(s)))
 }
 func joinTopologyColumns(left,right []string) []string {
