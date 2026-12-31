@@ -263,7 +263,7 @@ func writeTopologyBox(w interface{ Write([]byte) (int, error) }, title string, l
 		return err
 	}
 	for _, line := range lines {
-		if _, err := fmt.Fprintf(w, "%s %-*s %s\n", borderStyle.Render("│"), width, truncateTopologyLine(line, width), borderStyle.Render("│")); err != nil {
+		if _, err := fmt.Fprintf(w, "%s %s %s\n", borderStyle.Render("│"), padTopology(truncateTopologyLine(line, width), width), borderStyle.Render("│")); err != nil {
 			return err
 		}
 	}
