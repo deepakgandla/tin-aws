@@ -8,7 +8,7 @@ The project is being built incrementally to cover AWS services broadly. It is no
 
 ## Status
 
-Early development — v0.28.0, with color-coded VPC, subnet controls, route table, network ACL, ENI, security group, EC2 and EBS panels.
+Early development — v0.29.0, with ANSI-aware alignment for color-coded EC2 topology panels.
 
 Implemented:
 - `tin-aws version`
