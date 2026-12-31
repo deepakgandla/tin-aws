@@ -8,7 +8,7 @@ The project is being built incrementally to cover AWS services broadly. It is no
 
 ## Status
 
-Early development — v0.25.0, grouping EC2 network resources into a single nested VPC diagram.
+Early development — v0.27.0, with a nested EC2 VPC topology diagram, corrected subnet-control borders and colored terminal framing.
 
 Implemented:
 - `tin-aws version`
