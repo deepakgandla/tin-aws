@@ -217,14 +217,14 @@ func writeTopologyBox(w interface{ Write([]byte) (int, error) }, title string, l
 	if _, err := fmt.Fprintln(w, border); err != nil {
 		return err
 	}
-	if _, err := fmt.Fprintf(w, "│ %-*s │\n", width, truncateTopologyLine(title, width)); err != nil {
+	if _, err := fmt.Fprintf(w, "%s %s %s\n", borderStyle.Render("│"), titleStyle.Render(fmt.Sprintf("%-*s", width, truncateTopologyLine(title, width))), borderStyle.Render("│")); err != nil {
 		return err
 	}
 	if _, err := fmt.Fprintln(w, borderStyle.Render("├"+strings.Repeat("─", width+2)+"┤")); err != nil {
 		return err
 	}
 	for _, line := range lines {
-		if _, err := fmt.Fprintf(w, "│ %-*s │\n", width, truncateTopologyLine(line, width)); err != nil {
+		if _, err := fmt.Fprintf(w, "%s %-*s %s\n", borderStyle.Render("│"), width, truncateTopologyLine(line, width), borderStyle.Render("│")); err != nil {
 			return err
 		}
 	}
