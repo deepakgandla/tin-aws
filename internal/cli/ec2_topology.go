@@ -210,10 +210,7 @@ func formatTopologySGRule(rule ec2SecurityGroupRule) string {
 	if rule.FromPort != nil || rule.ToPort != nil {
 		ports = fmt.Sprintf("%d-%d", aws.ToInt32(rule.FromPort), aws.ToInt32(rule.ToPort))
 	}
-	sources := append([]string{}, rule.CIDRs...)
-	sources = append(sources, rule.IPv6CIDRs...)
-	sources = append(sources, rule.PrefixListIDs...)
-	sources = append(sources, rule.SecurityGroupIDs...)
+	sources := append([]string{}, rule.Sources...)
 	if len(sources) == 0 {
 		sources = append(sources, "unspecified")
 	}
