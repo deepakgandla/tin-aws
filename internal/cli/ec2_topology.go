@@ -11,6 +11,7 @@ import (
 	"github.com/deepakgandla/tin-aws/internal/apperr"
 	"github.com/deepakgandla/tin-aws/internal/config"
 	"github.com/deepakgandla/tin-aws/internal/output"
+	"github.com/charmbracelet/lipgloss"
 	"github.com/spf13/cobra"
 )
 
@@ -118,9 +119,8 @@ func renderEC2Topology(cmd *cobra.Command, format string, v ec2Topology) error {
 		for _, rule := range n.ACLRules { if rule.Egress { outCount++ } else { inCount++ } }
 		aclLines = append(aclLines, fmt.Sprintf("Inbound: %d rules", inCount), fmt.Sprintf("Outbound: %d rules", outCount))
 		controls := joinTopologyColumns(topologyPanel("ROUTING", routeLines, 32), topologyPanel("NETWORK ACL", aclLines, 32))
-		lines = append(lines, "    ┌─ SUBNET CONTROLS ─────────────────────────────────────────┐")
-		for _, row := range controls { lines = append(lines, "    │ "+row+" │") }
-		lines = append(lines, "    └───────────────────────────────────────────────────────────┘", "                 │", "                 ▼")
+		lines = append(lines, topologyPanel("SUBNET CONTROLS", controls, 72)...)
+		lines = append(lines, "                 │", "                 ▼")
 		eniLines := []string{"ENI  "+displayTopologyValue(n.ENIID), "Private: "+displayTopologyValue(n.PrivateIP), "Public:  "+displayTopologyValue(n.PublicIP)}
 		lines = append(lines, topologyPanel("NETWORK INTERFACE", eniLines, 60)...)
 		for _, group := range n.SecurityGroups {
@@ -150,10 +150,12 @@ func firstTopologySubnetCIDR(network []ec2TopologyInterface) string { if len(net
 func topologyPanel(title string, lines []string, width int) []string {
 	inner:=width-2
 	if inner<12 { inner=12 }
-	out:=[]string{"┌"+strings.Repeat("─",inner)+"┐","│ "+padTopology(title,inner-2)+" │","├"+strings.Repeat("─",inner)+"┤"}
+	borderStyle := lipgloss.NewStyle().Foreground(lipgloss.Color("39"))
+	titleStyle := lipgloss.NewStyle().Foreground(lipgloss.Color("81")).Bold(true)
+	out:=[]string{borderStyle.Render("┌"+strings.Repeat("─",inner)+"┐"), borderStyle.Render("│")+" "+titleStyle.Render(padTopology(title,inner-2))+" "+borderStyle.Render("│"), borderStyle.Render("├"+strings.Repeat("─",inner)+"┤")}
 	if len(lines)==0 { lines=[]string{"(none)"} }
-	for _,line:=range lines { out=append(out,"│ "+padTopology(line,inner-2)+" │") }
-	return append(out,"└"+strings.Repeat("─",inner)+"┘")
+	for _,line:=range lines { out=append(out,borderStyle.Render("│")+" "+padTopology(line,inner-2)+" "+borderStyle.Render("│")) }
+	return append(out,borderStyle.Render("└"+strings.Repeat("─",inner)+"┘"))
 }
 func padTopology(s string,width int) string {
 	r:=[]rune(s)
@@ -209,14 +211,16 @@ func writeTopologyBox(w interface{ Write([]byte) (int, error) }, title string, l
 	if width > maxWidth {
 		width = maxWidth
 	}
-	border := "┌" + strings.Repeat("─", width+2) + "┐"
+	borderStyle := lipgloss.NewStyle().Foreground(lipgloss.Color("39"))
+	titleStyle := lipgloss.NewStyle().Foreground(lipgloss.Color("81")).Bold(true)
+	border := borderStyle.Render("┌" + strings.Repeat("─", width+2) + "┐")
 	if _, err := fmt.Fprintln(w, border); err != nil {
 		return err
 	}
 	if _, err := fmt.Fprintf(w, "│ %-*s │\n", width, truncateTopologyLine(title, width)); err != nil {
 		return err
 	}
-	if _, err := fmt.Fprintln(w, "├"+strings.Repeat("─", width+2)+"┤"); err != nil {
+	if _, err := fmt.Fprintln(w, borderStyle.Render("├"+strings.Repeat("─", width+2)+"┤")); err != nil {
 		return err
 	}
 	for _, line := range lines {
@@ -224,7 +228,7 @@ func writeTopologyBox(w interface{ Write([]byte) (int, error) }, title string, l
 			return err
 		}
 	}
-	_, err := fmt.Fprintln(w, "└"+strings.Repeat("─", width+2)+"┘")
+	_, err := fmt.Fprintln(w, borderStyle.Render("└"+strings.Repeat("─", width+2)+"┘"))
 	return err
 }
 
