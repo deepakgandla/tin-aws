@@ -51,6 +51,7 @@ func newEC2Command(settings *config.Config) *cobra.Command {
 	cmd := &cobra.Command{Use: "ec2", Short: "Inspect and operate Amazon EC2 resources"}
 	cmd.AddCommand(newEC2InspectCommand(settings))
 	cmd.AddCommand(newEC2HealthCommand(settings))
+	cmd.AddCommand(newEC2ConsoleOutputCommand(settings))
 	cmd.AddCommand(&cobra.Command{
 		Use: "instances",
 		Short: "Browse and manage EC2 instances in the configured region",
