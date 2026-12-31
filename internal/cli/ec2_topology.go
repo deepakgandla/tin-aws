@@ -103,7 +103,7 @@ func renderEC2Topology(cmd *cobra.Command, format string, v ec2Topology) error {
 	}
 
 	for index, n := range v.Network {
-		if _, err := fmt.Fprintf(w, "\\nNETWORK PATH %d\\n", index+1); err != nil {
+		if _, err := fmt.Fprintf(w, "\nNETWORK PATH %d\n", index+1); err != nil {
 			return err
 		}
 		routeSummary := "No route table found"
@@ -218,36 +218,45 @@ func formatTopologySGRule(rule ec2SecurityGroupRule) string {
 }
 
 func writeTopologyBox(w interface{ Write([]byte) (int, error) }, title string, lines []string) error {
+	const maxWidth = 72 // Keep boxes within a typical 80-column terminal.
 	if len(lines) == 0 {
 		lines = []string{"(none)"}
 	}
-	width := len(title)
+	width := len([]rune(title))
 	for _, line := range lines {
-		if len(line) > width {
-			width = len(line)
+		if n := len([]rune(line)); n > width {
+			width = n
 		}
 	}
-	if width > 110 {
-		width = 110
+	if width > maxWidth {
+		width = maxWidth
 	}
 	border := "┌" + strings.Repeat("─", width+2) + "┐"
 	if _, err := fmt.Fprintln(w, border); err != nil {
 		return err
 	}
-	if _, err := fmt.Fprintf(w, "│ %-*s │\\n", width, title); err != nil {
+	if _, err := fmt.Fprintf(w, "│ %-*s │\n", width, truncateTopologyLine(title, width)); err != nil {
 		return err
 	}
 	if _, err := fmt.Fprintln(w, "├"+strings.Repeat("─", width+2)+"┤"); err != nil {
 		return err
 	}
 	for _, line := range lines {
-		if len(line) > width {
-			line = line[:width]
-		}
-		if _, err := fmt.Fprintf(w, "│ %-*s │\\n", width, line); err != nil {
+		if _, err := fmt.Fprintf(w, "│ %-*s │\n", width, truncateTopologyLine(line, width)); err != nil {
 			return err
 		}
 	}
 	_, err := fmt.Fprintln(w, "└"+strings.Repeat("─", width+2)+"┘")
 	return err
+}
+
+func truncateTopologyLine(line string, width int) string {
+	runes := []rune(line)
+	if len(runes) <= width {
+		return line
+	}
+	if width <= 1 {
+		return string(runes[:width])
+	}
+	return string(runes[:width-1]) + "…"
 }
