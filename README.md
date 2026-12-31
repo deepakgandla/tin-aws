@@ -8,7 +8,7 @@ The project is being built incrementally to cover AWS services broadly. It is no
 
 ## Status
 
-Early development — v0.24.0, adding a nested visual EC2 topology diagram.
+Early development — v0.25.0, grouping EC2 network resources into a single nested VPC diagram.
 
 Implemented:
 - `tin-aws version`
@@ -21,7 +21,7 @@ Implemented:
 - `tin-aws ec2 snapshots` — read-only inventory of EBS snapshots owned by the account
 - `tin-aws ec2 network-interfaces` — read-only ENI inventory with IP, attachment, subnet and security group details
 - `tin-aws ec2 inspect INSTANCE_ID` — inspect an instance and its attached EBS volumes, ENIs and security groups
-- `tin-aws ec2 topology INSTANCE_ID` — nested visual topology diagram showing VPC, subnet, route table, network ACL, ENIs, security groups, EC2 and EBS relationships; `--output json` remains available for automation
+- `tin-aws ec2 topology INSTANCE_ID` — single nested VPC topology diagram with subnet, side-by-side route table and network ACL panels, ENIs, security groups, EC2 and EBS relationships; `--output json` remains available for automation
 - `tin-aws ec2 health INSTANCE_ID` — inspect EC2 instance and system status checks plus scheduled events
 - `tin-aws ec2 console-output INSTANCE_ID` — retrieve the latest EC2 system console output for boot troubleshooting
 - `tin-aws s3 buckets` — interactive S3 bucket browser; press Enter for the existing versioning, encryption, public access block and lifecycle details, or `o` to browse that bucket's objects and preview supported text files
