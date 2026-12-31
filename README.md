@@ -22,11 +22,15 @@ Implemented:
 - `tin-aws ec2 network-interfaces` — read-only ENI inventory with IP, attachment, subnet and security group details
 - `tin-aws ec2 inspect INSTANCE_ID` — inspect an instance and its attached EBS volumes, ENIs and security groups
 - `tin-aws ec2 topology INSTANCE_ID` — interactive EC2 topology explorer with Overview, Network, Security and Storage views, resource details, search, refresh and configuration findings; use `--plain` for the static report or `--output json` for automation
-- `tin-aws ec2 health INSTANCE_ID` — inspect EC2 instance and system status checks plus scheduled events\n- `tin-aws ec2 console-output INSTANCE_ID` — retrieve the latest EC2 system console output for boot troubleshooting
+- `tin-aws ec2 health INSTANCE_ID` — inspect EC2 instance and system status checks plus scheduled events
+- `tin-aws ec2 console-output INSTANCE_ID` — retrieve the latest EC2 system console output for boot troubleshooting
 - `tin-aws s3 buckets` — interactive S3 bucket browser; press Enter for the existing versioning, encryption, public access block and lifecycle details, or `o` to browse that bucket's objects and preview supported text files
 - `tin-aws s3 objects BUCKET --prefix PREFIX` — interactive folder-like prefix navigation and object metadata/content preview (up to 64 KiB, streamed in memory without saving the object); table/JSON inventory remains available for non-interactive use
 - `tin-aws s3 inspect BUCKET KEY` — inspect object headers, encryption, version and user metadata without downloading contents
-- `tin-aws s3 security BUCKET` — analyze public access block, bucket policy status, default encryption, versioning and server access logging\n- `tin-aws s3 versions BUCKET KEY` — list exact-key object versions and delete markers\n- `tin-aws s3 tags BUCKET KEY` — inspect object tags without retrieving object content\n- `tin-aws s3 diff BUCKET KEY --left VERSION_ID --right VERSION_ID` — compare two historical text-object versions in memory using ranged reads (up to 256 KiB per version; no local files)
+- `tin-aws s3 security BUCKET` — analyze public access block, bucket policy status, default encryption, versioning and server access logging
+- `tin-aws s3 versions BUCKET KEY` — list exact-key object versions and delete markers
+- `tin-aws s3 tags BUCKET KEY` — inspect object tags without retrieving object content
+- `tin-aws s3 diff BUCKET KEY --left VERSION_ID --right VERSION_ID` — compare two historical text-object versions in memory using ranged reads (up to 256 KiB per version; no local files)
 - `tin-aws rds instances` — interactive RDS DB instance browser with engine, endpoint, storage, availability, encryption, network and parameter group details
 - `tin-aws cloudwatch alarms` — interactive metric alarm browser with state, metric, threshold, evaluation and action details
 - `tin-aws cloudwatch log-groups --prefix PREFIX` — read-only CloudWatch Logs group inventory with retention, storage, filters and KMS metadata
@@ -66,10 +70,14 @@ Implemented:
 - EC2 `ec2:DescribeNetworkInterfaces` for ENI inventory.
 - EC2 `ec2:DescribeInstances` for instance resource inspection and topology.
 - EC2 `ec2:DescribeSubnets`, `ec2:DescribeRouteTables`, `ec2:DescribeNetworkAcls`, `ec2:DescribeSecurityGroups` and `ec2:DescribeVolumes` for EC2 topology inspection.
-- EC2 `ec2:DescribeInstanceStatus` for EC2 health diagnostics.\n- EC2 `ec2:GetConsoleOutput` for instance console output.
+- EC2 `ec2:DescribeInstanceStatus` for EC2 health diagnostics.
+- EC2 `ec2:GetConsoleOutput` for instance console output.
 - S3 `s3:ListAllMyBuckets` and bucket configuration read permissions for the S3 browser.
 - S3 `s3:ListBucket` for object inventory (bucket-scoped).
-- S3 `s3:GetObject` for object metadata and bounded content preview (object-scoped).\n- S3 `s3:ListBucketVersions` for object version history (bucket-scoped).\n- S3 `s3:GetObjectTagging` for object tags (object-scoped).\n- S3 `s3:GetObjectVersion` for reading selected historical object versions during `s3 diff` (object-scoped).
+- S3 `s3:GetObject` for object metadata and bounded content preview (object-scoped).
+- S3 `s3:ListBucketVersions` for object version history (bucket-scoped).
+- S3 `s3:GetObjectTagging` for object tags (object-scoped).
+- S3 `s3:GetObjectVersion` for reading selected historical object versions during `s3 diff` (object-scoped).
 - S3 `s3:GetBucketPublicAccessBlock`, `s3:GetBucketPolicyStatus`, `s3:GetEncryptionConfiguration`, `s3:GetBucketVersioning` and `s3:GetBucketLogging` for bucket security analysis.
 - RDS `rds:DescribeDBInstances` for the RDS instance browser.
 - CloudWatch `cloudwatch:DescribeAlarms` for metric alarm inventory.
@@ -106,13 +114,19 @@ tin-aws ec2 volumes --region ap-south-1
 tin-aws ec2 snapshots --region ap-south-1
 tin-aws ec2 network-interfaces --region ap-south-1
 tin-aws ec2 inspect i-0123456789abcdef0 --region ap-south-1
-tin-aws ec2 topology i-0123456789abcdef0 --region ap-south-1\ntin-aws ec2 topology i-0123456789abcdef0 --plain --region ap-south-1
+tin-aws ec2 topology i-0123456789abcdef0 --region ap-south-1
+tin-aws ec2 topology i-0123456789abcdef0 --plain --region ap-south-1
 tin-aws ec2 topology i-0123456789abcdef0 --output json --region ap-south-1
-tin-aws ec2 health i-0123456789abcdef0 --region ap-south-1\ntin-aws ec2 console-output i-0123456789abcdef0 --latest --region ap-south-1
+tin-aws ec2 health i-0123456789abcdef0 --region ap-south-1
+tin-aws ec2 console-output i-0123456789abcdef0 --latest --region ap-south-1
 tin-aws s3 buckets --region ap-south-1
-tin-aws s3 objects my-bucket --prefix application/ --region ap-south-1\n# In a terminal: Enter opens folders and previews text objects; Backspace navigates to the parent prefix
+tin-aws s3 objects my-bucket --prefix application/ --region ap-south-1
+# In a terminal: Enter opens folders and previews text objects; Backspace navigates to the parent prefix
 tin-aws s3 inspect my-bucket application/config.json --region ap-south-1
-tin-aws s3 security my-bucket --region ap-south-1\ntin-aws s3 versions my-bucket application/config.json --region ap-south-1\ntin-aws s3 tags my-bucket application/config.json --region ap-south-1\ntin-aws s3 diff my-bucket application/config.json --left VERSION_ID_1 --right VERSION_ID_2 --region ap-south-1
+tin-aws s3 security my-bucket --region ap-south-1
+tin-aws s3 versions my-bucket application/config.json --region ap-south-1
+tin-aws s3 tags my-bucket application/config.json --region ap-south-1
+tin-aws s3 diff my-bucket application/config.json --left VERSION_ID_1 --right VERSION_ID_2 --region ap-south-1
 tin-aws rds instances --region ap-south-1
 tin-aws cloudwatch alarms --region ap-south-1
 tin-aws cloudwatch log-groups --prefix /aws/lambda/ --region ap-south-1
@@ -131,7 +145,9 @@ tin-aws msk consumer-groups lag arn:aws:kafka:ap-south-1:123456789012:cluster/ex
 
 In the interactive EC2 browser, use ↑/↓ to select an instance, Enter for details, and `a` to open state-appropriate actions. Select an action and confirm with `y`; Terminate requires an additional `t` confirmation. Use `r` to refresh and `q` to quit. Running instances support Stop, Reboot and Terminate; stopped instances support Start and Terminate. Transitional and terminated states expose no actions. JSON output is non-interactive.
 
-In the interactive S3 bucket browser, use ↑/↓ (or `j`/`k`) to select a bucket, Enter to view its existing configuration details, or `o` to browse its objects. In the object browser, use ↑/↓ (or `j`/`k`) to navigate. Enter opens a prefix like a folder or inspects an object; Backspace/← moves to the parent prefix. Text-like objects show a bounded preview of at most 64 KiB fetched with an HTTP byte range and held in memory only; the complete object is never downloaded or written to disk. Binary and unknown content types show metadata without a content preview. Esc returns from object preview; Backspace/← at the bucket root returns to the bucket list. `q` quits. Use `--output json` for non-interactive inventory.\n\nIn the interactive RDS browser, use ↑/↓ to select a DB instance, Enter for details, Esc to return, and `q` to quit. JSON output is non-interactive.
+In the interactive S3 bucket browser, use ↑/↓ (or `j`/`k`) to select a bucket, Enter to view its existing configuration details, or `o` to browse its objects. In the object browser, use ↑/↓ (or `j`/`k`) to navigate. Enter opens a prefix like a folder or inspects an object; Backspace/← moves to the parent prefix. Text-like objects show a bounded preview of at most 64 KiB fetched with an HTTP byte range and held in memory only; the complete object is never downloaded or written to disk. Binary and unknown content types show metadata without a content preview. Esc returns from object preview; Backspace/← at the bucket root returns to the bucket list. `q` quits. Use `--output json` for non-interactive inventory.
+
+In the interactive RDS browser, use ↑/↓ to select a DB instance, Enter for details, Esc to return, and `q` to quit. JSON output is non-interactive.
 
 In the interactive CloudWatch alarm browser, use ↑/↓ to select a metric alarm, Enter for details, Esc to return, and `q` to quit. The browser currently lists metric alarms (not composite alarms); JSON output is non-interactive.
 
