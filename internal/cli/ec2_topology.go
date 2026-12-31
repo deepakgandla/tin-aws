@@ -49,12 +49,29 @@ type ec2TopologySecurityGroup struct { ID string `json:"group_id"`; Name string 
 type ec2TopologyVolume struct { VolumeID string `json:"volume_id"`; Device string `json:"device"`; SizeGiB int32 `json:"size_gib"`; Type string `json:"type"`; Encrypted bool `json:"encrypted"`; State string `json:"state"` }
 
 func newEC2TopologyCommand(settings *config.Config) *cobra.Command {
-	return &cobra.Command{Use:"topology INSTANCE_ID", Short:"Trace an EC2 instance's network path and attached resources", Long:"Builds a read-only view of an EC2 instance's ENIs, subnets, route tables, network ACLs, security groups and EBS volumes. Requires ec2:DescribeInstances, DescribeSubnets, DescribeRouteTables, DescribeNetworkAcls, DescribeSecurityGroups and DescribeVolumes.", Args:cobra.ExactArgs(1), RunE:func(cmd *cobra.Command,args []string) error {
-		cfg,err:=loadAWSConfig(cmd.Context(),*settings); if err!=nil{return err}
-		if cfg.Region=="" {return fmt.Errorf("AWS region is not configured; pass --region or configure a default region")}
-		result,err:=buildEC2Topology(cmd.Context(),ec2.NewFromConfig(cfg),args[0]); if err!=nil{return apperr.Wrap("build EC2 topology",err)}
-		return renderEC2Topology(cmd,settings.Output,result)
-	}}
+	var plain bool
+	cmd := &cobra.Command{
+		Use: "topology INSTANCE_ID",
+		Short: "Explore an EC2 instance's network topology and attached resources",
+		Long: "Builds a read-only topology of an EC2 instance's ENIs, subnets, route tables, network ACLs, security groups and EBS volumes. In an interactive terminal, opens a navigable explorer. Use --plain for the text report or --output json for automation.",
+		Args: cobra.ExactArgs(1),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			cfg, err := loadAWSConfig(cmd.Context(), *settings)
+			if err != nil { return err }
+			if cfg.Region == "" { return fmt.Errorf("AWS region is not configured; pass --region or configure a default region") }
+			client := ec2.NewFromConfig(cfg)
+			result, err := buildEC2Topology(cmd.Context(), client, args[0])
+			if err != nil { return apperr.Wrap("build EC2 topology", err) }
+			if settings.Output != "json" && !plain && isInteractiveTerminal() {
+				program := tea.NewProgram(newEC2TopologyModel(cmd.Context(), client, args[0], result), tea.WithAltScreen(), tea.WithInput(cmd.InOrStdin()), tea.WithOutput(cmd.OutOrStdout()))
+				_, err := program.Run()
+				return err
+			}
+			return renderEC2Topology(cmd, settings.Output, result)
+		},
+	}
+	cmd.Flags().BoolVar(&plain, "plain", false, "print the static text topology report instead of opening the interactive explorer")
+	return cmd
 }
 
 func buildEC2Topology(ctx context.Context,c ec2TopologyAPI,id string)(ec2Topology,error){
