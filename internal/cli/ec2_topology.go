@@ -118,7 +118,7 @@ func renderEC2Topology(cmd *cobra.Command, format string, v ec2Topology) error {
 		inCount, outCount := 0, 0
 		for _, rule := range n.ACLRules { if rule.Egress { outCount++ } else { inCount++ } }
 		aclLines = append(aclLines, fmt.Sprintf("Inbound: %d rules", inCount), fmt.Sprintf("Outbound: %d rules", outCount))
-		controls := joinTopologyColumns(topologyPanel("ROUTING", routeLines, 32), topologyPanel("NETWORK ACL", aclLines, 32))
+		controls := joinTopologyColumns(colorTopologyPanel(topologyPanel("ROUTING", routeLines, 32), "42"), colorTopologyPanel(topologyPanel("NETWORK ACL", aclLines, 32), "214"))
 		lines = append(lines, topologyPanel("SUBNET CONTROLS", controls, 72)...)
 		lines = append(lines, "                 │", "                 ▼")
 		eniLines := []string{"ENI  "+displayTopologyValue(n.ENIID), "Private: "+displayTopologyValue(n.PrivateIP), "Public:  "+displayTopologyValue(n.PublicIP)}
@@ -183,10 +183,16 @@ func topologyPanel(title string, lines []string, width int) []string {
 	}
 	return append(out, borderStyle.Render("└"+strings.Repeat("─", inner)+"┘"))
 }
+func colorTopologyPanel(lines []string, color string) []string {
+	style := lipgloss.NewStyle().Foreground(lipgloss.Color(color))
+	out := make([]string, len(lines))
+	for i, line := range lines { out[i] = style.Render(line) }
+	return out
+}
 func padTopology(s string,width int) string {
 	r:=[]rune(s)
 	if len(r)>width { s=string(r[:width-1])+"…";r=[]rune(s) }
-	return s+strings.Repeat(" ",width-len(r))
+	return s+strings.Repeat(" ",max(0,width-lipgloss.Width(s)))
 }
 func joinTopologyColumns(left,right []string) []string {
 	height:=len(left);if len(right)>height{height=len(right)}
