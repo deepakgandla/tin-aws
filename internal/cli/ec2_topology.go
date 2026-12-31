@@ -70,7 +70,7 @@ func buildEC2Topology(ctx context.Context,c ec2TopologyAPI,id string)(ec2Topolog
 	routes:=map[string]types.RouteTable{}; if len(subnetIDs)>0 {p,e:=c.DescribeRouteTables(ctx,&ec2.DescribeRouteTablesInput{Filters:[]types.Filter{{Name:aws.String("association.subnet-id"),Values:subnetIDs}}});if e!=nil{return ec2Topology{},fmt.Errorf("describe route tables: %w",e)};for _,r:=range p.RouteTables{for _,a:=range r.Associations{if a.SubnetId!=nil{routes[*a.SubnetId]=r}}}}
 	// A subnet without an explicit association uses the VPC's main route table.
 	vpcIDs:=[]string{};for _,s:=range subnets{vpcIDs=append(vpcIDs,aws.ToString(s.VpcId))}
-	if len(vpcIDs)>0 {p,e:=c.DescribeRouteTables(ctx,&ec2.DescribeRouteTablesInput{Filters:[]types.Filter{{Name:aws.String("vpc-id"),Values:vpcIDs}}});if e!=nil{return ec2Topology{},fmt.Errorf("describe VPC route tables: %w",e)};for _,r:=range p.RouteTables{for _,a:=range r.Associations{if a.Main&&a.SubnetId==nil{for sid,s:=range subnets{if aws.ToString(s.VpcId)==aws.ToString(r.VpcId){if _,ok:=routes[sid];!ok{routes[sid]=r}}}}}}}
+	if len(vpcIDs)>0 {p,e:=c.DescribeRouteTables(ctx,&ec2.DescribeRouteTablesInput{Filters:[]types.Filter{{Name:aws.String("vpc-id"),Values:vpcIDs}}});if e!=nil{return ec2Topology{},fmt.Errorf("describe VPC route tables: %w",e)};for _,r:=range p.RouteTables{for _,a:=range r.Associations{if aws.ToBool(a.Main)&&a.SubnetId==nil{for sid,s:=range subnets{if aws.ToString(s.VpcId)==aws.ToString(r.VpcId){if _,ok:=routes[sid];!ok{routes[sid]=r}}}}}}}
 	acls:=map[string]types.NetworkAcl{};if len(subnetIDs)>0{p,e:=c.DescribeNetworkAcls(ctx,&ec2.DescribeNetworkAclsInput{Filters:[]types.Filter{{Name:aws.String("association.subnet-id"),Values:subnetIDs}}});if e!=nil{return ec2Topology{},fmt.Errorf("describe network ACLs: %w",e)};for _,a:=range p.NetworkAcls{for _,assoc:=range a.Associations{if assoc.SubnetId!=nil{acls[*assoc.SubnetId]=a}}}}
 	groups:=map[string]types.SecurityGroup{};if len(groupIDs)>0{p,e:=c.DescribeSecurityGroups(ctx,&ec2.DescribeSecurityGroupsInput{GroupIds:groupIDs});if e!=nil{return ec2Topology{},fmt.Errorf("describe security groups: %w",e)};for _,g:=range p.SecurityGroups{groups[aws.ToString(g.GroupId)]=g}}
 	for _,eni:=range inst.NetworkInterfaces {
@@ -86,7 +86,7 @@ func buildEC2Topology(ctx context.Context,c ec2TopologyAPI,id string)(ec2Topolog
 	if len(result.Findings)==0{result.Findings=append(result.Findings,"No basic public-ingress or default-route concern was detected by the checks in this report. This is not a full reachability analysis.")}
 	return result,nil
 }
-func firstRouteTarget(r types.Route)string{for _,v:=range []string{aws.ToString(r.GatewayId),aws.ToString(r.NatGatewayId),aws.ToString(r.TransitGatewayId),aws.ToString(r.VpcPeeringConnectionId),aws.ToString(r.NetworkInterfaceId),aws.ToString(r.InstanceId),aws.ToString(r.VpcEndpointId),aws.ToString(r.EgressOnlyInternetGatewayId),aws.ToString(r.LocalGatewayId)}{if v!=""{return v}};return "unknown"}
+func firstRouteTarget(r types.Route)string{for _,v:=range []string{aws.ToString(r.GatewayId),aws.ToString(r.NatGatewayId),aws.ToString(r.TransitGatewayId),aws.ToString(r.VpcPeeringConnectionId),aws.ToString(r.NetworkInterfaceId),aws.ToString(r.InstanceId),aws.ToString(r.EgressOnlyInternetGatewayId),aws.ToString(r.LocalGatewayId)}{if v!=""{return v}};return "unknown"}
 func renderEC2Topology(cmd *cobra.Command,format string,v ec2Topology)error{
 	if format=="json"{return output.JSON(cmd.OutOrStdout(),v)}
 	i:=v.Instance
